@@ -1,0 +1,2293 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Quy Trình Vận Hành — External Data Analyst</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&display=swap');
+:root{
+  --blue:#185FA5;--blue-dark:#0F3460;--blue-light:#E6F1FB;--blue-xl:#F0F6FD;
+  --teal:#1A7A5E;--teal-dark:#0A4D3C;--teal-light:#E1F5EE;--teal-xl:#F0FAF6;
+  --purple:#7B2FA0;--purple-dark:#3D1C72;--purple-light:#F0E8FA;--purple-xl:#F8F4FD;
+  --orange:#C25B10;--orange-dark:#7A3208;--orange-light:#FDE8D8;--orange-xl:#FEF4EE;
+  --rose:#8B2252;--rose-dark:#5C1538;--rose-light:#F9E0EC;--rose-xl:#FDF3F8;
+  --amber:#854F0B;--amber-light:#FAEEDA;
+  --green:#3B6D11;--green-light:#EAF3DE;
+  --red:#A32D2D;--red-light:#FEE8E8;
+  --g50:#F9FAFB;--g100:#F3F4F6;--g200:#E5E7EB;--g300:#D1D5DB;
+  --g400:#9CA3AF;--g500:#6B7280;--g700:#374151;--g900:#111827;
+  --w:#fff;--r:8px;--sh:0 1px 4px rgba(0,0,0,.08);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Be Vietnam Pro',sans-serif;background:var(--g100);color:var(--g900);font-size:14px}
+
+/* HEADER */
+.hdr{padding:28px 40px;color:#fff}
+.hdr-0{background:linear-gradient(135deg,var(--blue-dark),var(--blue))}
+.hdr-1{background:linear-gradient(135deg,var(--teal-dark),var(--teal))}
+.hdr-2{background:linear-gradient(135deg,var(--purple-dark),var(--purple))}
+.hdr-3{background:linear-gradient(135deg,var(--orange-dark),var(--orange))}
+.hdr-4{background:linear-gradient(135deg,var(--rose-dark),var(--rose))}
+.hdr-badge{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.2);border-radius:20px;padding:3px 10px;display:inline-block;margin-bottom:10px}
+.hdr h1{font-size:22px;font-weight:700;margin-bottom:4px}
+.hdr p{font-size:13px;opacity:.7}
+
+/* FLOW TABS */
+.flow-tabs{background:var(--w);border-bottom:1px solid var(--g200);display:flex;overflow-x:auto}
+.ftab{padding:14px 24px;font-size:13px;font-weight:500;color:var(--g500);cursor:pointer;border:none;background:none;border-bottom:2.5px solid transparent;white-space:nowrap;font-family:inherit;transition:all .15s}
+.ftab:hover{color:var(--g700)}
+.ftab.fa0{color:var(--blue);border-bottom-color:var(--blue)}
+.ftab.fa1{color:var(--teal);border-bottom-color:var(--teal)}
+.ftab.fa2{color:var(--purple);border-bottom-color:var(--purple)}
+.ftab.fa3{color:var(--orange);border-bottom-color:var(--orange)}
+.ftab.fa4{color:var(--rose);border-bottom-color:var(--rose)}
+.ftab.fa-ov{color:#374151;border-bottom-color:#374151;font-weight:600}
+.ftab.fa-out{color:#0C447C;border-bottom-color:#0C447C;font-weight:600}
+
+/* STEP NAV */
+.step-nav{background:var(--w);border-bottom:1px solid var(--g200);position:sticky;top:0;z-index:100;overflow-x:auto}
+.snav-inner{display:flex;align-items:center;padding:10px 32px;gap:0;min-width:max-content}
+.snav-item{display:flex;align-items:center;cursor:pointer}
+.snav-dot{width:30px;height:30px;border-radius:50%;border:2px solid var(--g300);background:var(--w);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:var(--g400);flex-shrink:0;transition:all .2s;position:relative}
+.snav-dot title{display:none}
+.snav-label{font-size:10px;color:var(--g500);font-weight:500;margin-left:6px;margin-right:2px;max-width:80px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.snav-line{width:18px;height:2px;background:var(--g200);flex-shrink:0}
+.s0 .snav-item.sa .snav-dot{background:var(--blue);border-color:var(--blue);color:#fff}
+.s1 .snav-item.sa .snav-dot{background:var(--teal);border-color:var(--teal);color:#fff}
+.s2 .snav-item.sa .snav-dot{background:var(--purple);border-color:var(--purple);color:#fff}
+.s3 .snav-item.sa .snav-dot{background:var(--orange);border-color:var(--orange);color:#fff}
+.s4 .snav-item.sa .snav-dot{background:var(--rose);border-color:var(--rose);color:#fff}
+.snav-item.sd .snav-dot{background:var(--green-light);border-color:var(--green);color:var(--green)}
+.snav-item.sd .snav-line{background:var(--green)}
+
+/* MAIN */
+.main{max-width:880px;margin:28px auto;padding:0 20px 60px}
+
+/* CARD */
+.sc{background:var(--w);border:1px solid var(--g200);border-radius:12px;overflow:hidden;box-shadow:var(--sh)}
+.sc-hdr{padding:18px 24px;border-bottom:1px solid var(--g200);display:flex;align-items:center;gap:12px}
+.sc-hdr-0{background:var(--blue-xl)}
+.sc-hdr-1{background:var(--teal-xl)}
+.sc-hdr-2{background:var(--purple-xl)}
+.sc-hdr-3{background:var(--orange-xl)}
+.sc-hdr-4{background:var(--rose-xl)}
+.sc-badge{min-width:34px;height:34px;border-radius:50%;font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center;color:#fff;flex-shrink:0}
+.sb0{background:var(--blue)}.sb1{background:var(--teal)}.sb2{background:var(--purple)}
+.sb3{background:var(--orange)}
+.sb4{background:var(--rose)}
+.sc-title{font-size:15px;font-weight:600;margin-bottom:2px}
+.sc-title-0{color:var(--blue-dark)}.sc-title-1{color:var(--teal-dark)}.sc-title-2{color:var(--purple-dark)}
+.sc-title-3{color:var(--orange-dark)}
+.sc-title-4{color:var(--rose-dark)}
+.sc-desc{font-size:12px;color:var(--g500)}
+
+/* INFO BAR */
+.ibar{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--g200)}
+.ibar-item{padding:9px 18px;border-right:1px solid var(--g200)}
+.ibar-item:last-child{border-right:none}
+.ilbl{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--g400);margin-bottom:2px}
+.ival{font-size:12px;color:var(--g700);font-weight:500}
+.role-badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600}
+.rb0{background:var(--blue-light);color:var(--blue)}
+.rb1{background:var(--teal-light);color:var(--teal)}
+.rb2{background:var(--purple-light);color:var(--purple)}
+.rb3{background:var(--orange-light);color:var(--orange)}
+.rb4{background:var(--rose-light);color:var(--rose)}
+
+/* FORM */
+.fb{padding:20px 24px}
+.fs{margin-bottom:22px}
+.fs:last-child{margin-bottom:0}
+.stitle{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;margin-bottom:10px;padding-bottom:5px;border-bottom:2px solid}
+.st0{color:var(--blue);border-color:var(--blue-light)}
+.st1{color:var(--teal);border-color:var(--teal-light)}
+.st2{color:var(--purple);border-color:var(--purple-light)}
+.fg{display:grid;gap:10px}
+.fg2{grid-template-columns:1fr 1fr}
+.fg3{grid-template-columns:1fr 1fr 1fr}
+.fgrp label{display:block;font-size:10px;font-weight:600;color:var(--g500);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+.fgrp input,.fgrp textarea,.fgrp select{width:100%;padding:7px 11px;border:1px solid var(--g300);border-radius:var(--r);font-family:inherit;font-size:13px;color:var(--g900);background:var(--g50);transition:border .15s;resize:vertical}
+.fgrp input:focus,.fgrp textarea:focus,.fgrp select:focus{outline:none;border-color:var(--blue);background:var(--w);box-shadow:0 0 0 2px rgba(24,95,165,.08)}
+.fgrp textarea{min-height:68px}
+.req::after{content:' *';color:var(--red)}
+
+/* TABLE */
+.tw{overflow-x:auto;margin-top:6px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:var(--g100);padding:7px 10px;text-align:left;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--g500);border:1px solid var(--g200)}
+td{padding:5px 7px;border:1px solid var(--g200);vertical-align:middle}
+td input,td select,td textarea{width:100%;border:none;background:transparent;font-family:inherit;font-size:13px;color:var(--g900);padding:2px 4px;resize:none;min-height:28px}
+td input:focus,td select:focus,td textarea:focus{outline:1px solid var(--blue);border-radius:3px;background:var(--blue-xl)}
+.tadd{margin-top:6px;font-size:12px;cursor:pointer;font-weight:500;background:none;border:1px dashed;border-radius:6px;padding:5px 12px;width:100%;font-family:inherit}
+.tadd-0{color:var(--blue);border-color:var(--blue)}.tadd-0:hover{background:var(--blue-light)}
+.tadd-1{color:var(--teal);border-color:var(--teal)}.tadd-1:hover{background:var(--teal-light)}
+.tadd-2{color:var(--purple);border-color:var(--purple)}.tadd-2:hover{background:var(--purple-light)}
+.tadd-3{color:var(--orange);border-color:var(--orange)}.tadd-3:hover{background:var(--orange-light)}
+.tadd-4{color:var(--rose);border-color:var(--rose)}.tadd-4:hover{background:var(--rose-light)}
+.tdel{background:none;border:none;color:var(--g400);cursor:pointer;font-size:15px;padding:0 4px}
+.tdel:hover{color:var(--red)}
+
+/* CHECKLIST */
+.ck-row{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--g100)}
+.ck-opts{display:flex;gap:6px;flex-shrink:0}
+.cko{display:flex;align-items:center;gap:3px;font-size:11px;font-weight:500;cursor:pointer;padding:3px 8px;border-radius:14px;border:1px solid var(--g300);color:var(--g500);transition:all .15s}
+.cko input{display:none}
+.cko.cp{border-color:var(--green);background:var(--green-light);color:var(--green)}
+.cko.cf{border-color:var(--red);background:var(--red-light);color:var(--red)}
+.cko.cn{border-color:var(--amber);background:var(--amber-light);color:var(--amber)}
+
+/* CONTRACT */
+.hd-box{background:var(--w);border:1px solid var(--g300);border-radius:8px;padding:24px 28px;font-size:13px;line-height:2;color:var(--g700)}
+.hd-fill{display:inline-block;min-width:70px;border-bottom:1.5px solid var(--blue);padding:0 4px;color:var(--blue);font-weight:500;cursor:text}
+.hd-fill:focus{outline:none;background:var(--blue-xl);border-radius:3px}
+.hd-center{text-align:center}
+
+/* NAV ROW */
+.navr{display:flex;justify-content:space-between;align-items:center;padding:14px 24px;border-top:1px solid var(--g200);background:var(--g50)}
+.navc{font-size:12px;color:var(--g500)}
+.navb{display:flex;gap:8px}
+.btn{padding:7px 18px;border-radius:8px;border:1px solid var(--g300);background:var(--w);color:var(--g700);font-size:13px;font-weight:500;cursor:pointer;font-family:inherit;transition:all .15s}
+.btn:hover{background:var(--g100)}
+.btn-p0{background:var(--blue);color:#fff;border-color:var(--blue)}.btn-p0:hover{background:var(--blue-dark)}
+.btn-p1{background:var(--teal);color:#fff;border-color:var(--teal)}.btn-p1:hover{background:var(--teal-dark)}
+.btn-p2{background:var(--purple);color:#fff;border-color:var(--purple)}.btn-p2:hover{background:var(--purple-dark)}
+.btn-p3{background:var(--orange);color:#fff;border-color:var(--orange)}.btn-p3:hover{background:var(--orange-dark)}
+.btn-p4{background:var(--rose);color:#fff;border-color:var(--rose)}.btn-p4:hover{background:var(--rose-dark)}
+.btn-print{background:var(--green-light);color:var(--green);border-color:var(--green)}
+
+/* UTILS */
+.num-right{text-align:right;font-weight:600;color:var(--blue)}
+.tag-pass{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600;background:var(--green-light);color:var(--green)}
+.tag-fail{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600;background:var(--red-light);color:var(--red)}
+.hint{font-size:11px;color:var(--g400);margin-top:5px}
+
+@media print{
+  .flow-tabs,.step-nav,.navr,.tadd,.tdel,.ftab,.hdr{display:none!important}
+  .main{margin:0;padding:0;max-width:100%}
+  .sc{box-shadow:none;border:1px solid #ccc;page-break-inside:avoid}
+  body{background:#fff}
+}
+@media(max-width:640px){
+  .fg2,.fg3,.ibar{grid-template-columns:1fr}
+  .ibar-item{border-right:none;border-bottom:1px solid var(--g200)}
+  .main{padding:0 10px 40px}
+  .hdr{padding:20px}
+  .snav-label{display:none}
+}
+</style>
+</head>
+<body>
+
+<div id="hdr-wrap"></div>
+<div class="flow-tabs" id="flow-tabs"></div>
+<div class="step-nav" id="step-nav"></div>
+<div class="main"><div class="sc" id="sc"></div></div>
+
+<script>
+// ============================================================
+// DATA
+// ============================================================
+const FLOWS = [
+  {
+    f:0, label:'Luồng 1 — Solution Engineer', badge:'QD-DATA-02 · Solution Engineer',
+    steps:[
+      {code:'SE-1',title:'Tiếp nhận yêu cầu',desc:'Ghi nhận thông tin KH & bài toán sơ bộ',nguoi:'Solution Engineer',sla:'Phản hồi trong 4 giờ',duyet:'Team Leader'},
+      {code:'SE-2',title:'Khảo sát + Báo giá',desc:'Khảo sát chi tiết, kế hoạch tuần, lập báo giá',nguoi:'Solution Engineer',sla:'3–5 ngày làm việc',duyet:'Team Lead duyệt trước khi gửi KH'},
+      {code:'SE-3',title:'Team Lead review báo giá',desc:'Kiểm tra tính hợp lý báo giá & phạm vi',nguoi:'Team Leader / Head of Data',sla:'1 ngày làm việc',duyet:'Head of Data / Director'},
+      {code:'SE-4',title:'Khách hàng review',desc:'Gửi proposal, ghi nhận phản hồi KH',nguoi:'Solution Engineer',sla:'3–7 ngày (tùy KH)',duyet:'Team Lead nắm tình trạng'},
+      {code:'SE-5',title:'Điều khoản thanh toán',desc:'Xác định điều khoản TT, số tháng, đợt, bảo hành',nguoi:'SE + Head of Data / Deputy Manager',sla:'1–2 ngày',duyet:'HoD / Deputy Manager → Director/CEO'},
+      {code:'SE-6',title:'Soạn & duyệt hợp đồng',desc:'Soạn HĐ theo điều khoản, duyệt nội bộ, xuất mẫu in',nguoi:'SE + Head of Data',sla:'2–3 ngày',duyet:'Nội bộ duyệt → KH ký'},
+      {code:'SE-7',title:'Bàn giao triển khai',desc:'Bàn giao sang PM, tạo dự án Wework',nguoi:'SE → Project Manager',sla:'1 ngày sau KH ký',duyet:'Head of Data + CEO/COO'},
+    ]
+  },
+  {
+    f:1, label:'Luồng 2 — Triển khai (Wework)', badge:'QD-DATA-02 · Triển khai dự án',
+    steps:[
+      {code:'TK-1',title:'Chuẩn bị dự án',desc:'PM tạo task Wework, phân công nhân sự, milestone',nguoi:'Project Manager',sla:'1 ngày sau bàn giao SE',duyet:'Team Leader'},
+      {code:'TK-2',title:'Nhà kho (data pipeline)',desc:'DE xây pipeline, warehouse, data mart',nguoi:'Data Engineer',sla:'Theo milestone Wework',duyet:'Leader review Wework'},
+      {code:'TK-3',title:'Xây dựng báo cáo',desc:'DA visualize dashboard/report theo SOW',nguoi:'Data Analyst (level tùy độ khó)',sla:'Theo milestone Wework',duyet:'Leader + QA — tick done Wework'},
+      {code:'TK-4',title:'Kiểm thử (QA)',desc:'Đối soát số liệu, checklist chất lượng 100%',nguoi:'Data Analyst + QA team',sla:'2–3 ngày',duyet:'Leader đóng task QA Wework'},
+      {code:'TK-5',title:'Bàn giao & nghiệm thu',desc:'Demo KH, ký nghiệm thu, tài liệu bàn giao',nguoi:'PM + Data Analyst',sla:'1–2 ngày sau QA pass',duyet:'Head of Data + KH ký'},
+    ]
+  },
+  {
+    f:2, label:'Luồng 3 — Đăng ký Workload', badge:'QD-DATA-02 · Kế hoạch tuần',
+    steps:[
+      {code:'WF-1',title:'Điền webform workload',desc:'Đăng ký kế hoạch công việc tuần tiếp theo',nguoi:'Toàn bộ nhân sự',sla:'Thứ 6 trước 17:00',duyet:'Leader xem tổng hợp'},
+      {code:'WF-2',title:'Leader review & phân bổ',desc:'Cân bằng workload, xác nhận kế hoạch',nguoi:'Team Leader',sla:'Thứ 2 trước 10:00',duyet:'Head of Data'},
+      {code:'WF-3',title:'Cập nhật trong tuần',desc:'Điều chỉnh khi phát sinh, cập nhật Wework',nguoi:'Nhân sự + Leader',sla:'Báo trong ngày phát sinh',duyet:'Leader xác nhận'},
+    ]
+  },
+  {
+    f:3, label:'Luồng 4 — Quản lý công cụ', badge:'QD-DATA-02 · Mua & Quản lý công cụ',
+    steps:[
+      {code:'CC-1',title:'Phiếu đề xuất mua công cụ',desc:'Tạo phiếu đề xuất sau khi ký HĐ — tự nhận thông tin từ SE',nguoi:'Solution Engineer / PM',sla:'1 ngày sau SE-7',duyet:'Head of Data / Deputy Manager'},
+      {code:'CC-2',title:'Duyệt đề xuất',desc:'Review tính cần thiết, chi phí, nhà cung cấp',nguoi:'Head of Data / Deputy Manager → Director',sla:'1–2 ngày làm việc',duyet:'Director / CEO'},
+      {code:'CC-3',title:'Mua & kích hoạt công cụ',desc:'Thực hiện mua, kích hoạt license, phân quyền cho team',nguoi:'Admin / IT / PM',sla:'Theo ngày cần dùng',duyet:'Head of Data xác nhận'},
+    ]
+  },
+  {
+    f:4, label:'Luồng 5 — Bảo hành & Bảo trì', badge:'QD-DATA-02 · Bảo hành & Bảo trì',
+    steps:[
+      {code:'BH-1',title:'Khởi tạo phiếu bảo hành',desc:'Tạo phiếu BH tự động sau TK-5, ghi nhận thông tin hợp đồng & điều khoản',nguoi:'Project Manager + DA phụ trách',sla:'1 ngày sau nghiệm thu',duyet:'Head of Data'},
+      {code:'BH-2',title:'Biên bản theo dõi định kỳ',desc:'Gửi BBNT 2 tuần/lần — log tình trạng hệ thống, lỗi phát sinh, hành động xử lý',nguoi:'Data Analyst phụ trách BH',sla:'2 tuần/lần trong suốt giai đoạn BH',duyet:'Leader xác nhận trước khi gửi KH'},
+      {code:'BH-3',title:'Tiếp nhận & xử lý sự cố',desc:'KH báo lỗi → SE log ticket → DA xử lý → phản hồi trong SLA',nguoi:'DA + Leader (escalate nếu cần)',sla:'Phản hồi trong SLA đã ký (4–8h)',duyet:'Leader duyệt kết quả xử lý'},
+      {code:'BH-4',title:'Tổng kết lỗi hàng tháng',desc:'Báo cáo tổng kết lỗi, uptime, điểm nóng — gửi qua mail trước ngày 5 tháng sau',nguoi:'DA phụ trách BH',sla:'Muộn nhất ngày 5 tháng sau',duyet:'Leader duyệt → gửi KH'},
+      {code:'BH-5',title:'Tính & quyết toán bảo hành',desc:'Kiểm tra ngày hết BH, xác nhận gia hạn hay chuyển hợp đồng bảo trì mới',nguoi:'SE + Head of Data',sla:'Trước 30 ngày kết thúc BH',duyet:'Head of Data + KH xác nhận'},
+    ]
+  }
+];
+
+// ============================================================
+// STATE
+// ============================================================
+let cf = parseInt(sessionStorage.getItem('qpf_cf')||'0');
+let cs = [0,1,2,3,4].map((_,i)=>parseInt(sessionStorage.getItem(`qpf_cs${i}`)||'0'));
+const state = JSON.parse(sessionStorage.getItem('qpf_state')||'{}');
+
+function save(){
+  sessionStorage.setItem('qpf_cf', Math.min(cf, FLOWS.length-1));
+  cs.forEach((v,i)=>sessionStorage.setItem(`qpf_cs${i}`,v));
+  sessionStorage.setItem('qpf_state', JSON.stringify(state));
+}
+function D(){return state[`${cf}_${cs[cf]}`]||{}}
+function setD(d){state[`${cf}_${cs[cf]}`]=d;save()}
+
+// ============================================================
+// LAYOUT
+// ============================================================
+function renderAll(){ renderHeader(); renderFlowTabs(); renderStepNav(); renderCard(); }
+
+function renderHeader(){
+  const flow = FLOWS[cf]; if(!flow)return;
+  document.getElementById('hdr-wrap').innerHTML=`
+    <div class="hdr hdr-${cf}">
+      <div class="hdr-badge">${flow.badge}</div>
+      <h1>${flow.label}</h1>
+      <p>Nhập liệu trực tiếp · Dữ liệu lưu tạm trong trình duyệt · Chuyển luồng bằng tab bên dưới</p>
+    </div>`;
+}
+
+function renderFlowTabs(){
+  document.getElementById('flow-tabs').innerHTML=
+    `<button class="ftab${cf===-2?' fa-out':''}" onclick="switchOutput()">📋 Output dự án</button>`+
+    `<button class="ftab${cf===-1?' fa-ov':''}" onclick="switchOverview()">📊 Tổng quan</button>`+
+    FLOWS.map((fl,i)=>`<button class="ftab${i===cf?' fa'+i:''}" onclick="switchFlow(${i})">${fl.label}</button>`).join('');
+}
+
+function renderStepNav(){
+  const flow=FLOWS[cf]; if(!flow)return;
+  const nav=document.getElementById('step-nav');
+  nav.className=`step-nav s${cf}`;
+  // Luong 2: no step nav (Gantt handles navigation)
+  if(cf===1){ nav.innerHTML=''; return; }
+  nav.innerHTML=`<div class="snav-inner">${flow.steps.map((s,i)=>{
+    const done=state[`${cf}_${i}`]?.done;
+    const active=i===cs[cf];
+    const tick=done?'✓':(i+1);
+    const line=i<flow.steps.length-1?`<div class="snav-line"></div>`:''
+    return `<div class="snav-item${active?' sa':''}${done?' sd':''}" onclick="goStep(${i})" title="${s.title}">
+      <div class="snav-dot">${tick}</div>
+      <span class="snav-label">${s.code}</span>
+      ${line}
+    </div>`;
+  }).join('')}</div>`;
+}
+
+function switchOverview(){ saveCurrentForm(); cf=-1; sessionStorage.setItem('qpf_cf','-1'); renderFlowTabs(); renderOverview(); window.scrollTo(0,0); }
+function switchOutput(){ saveCurrentForm(); cf=-2; sessionStorage.setItem('qpf_cf','-2'); renderFlowTabs(); renderOutput(); window.scrollTo(0,0); }
+function switchFlow(f){ saveCurrentForm(); cf=f; save(); renderAll(); window.scrollTo(0,0); }
+function goStep(i){ saveCurrentForm(); cs[cf]=i; save(); renderStepNav(); renderCard(); window.scrollTo(0,0); }
+function nextStep(){ saveCurrentForm(); markDoneIfFull(); if(cs[cf]<FLOWS[cf].steps.length-1){cs[cf]++;save();renderStepNav();renderCard();window.scrollTo(0,0);} }
+function prevStep(){ saveCurrentForm(); if(cs[cf]>0){cs[cf]--;save();renderStepNav();renderCard();window.scrollTo(0,0);} }
+function markDoneIfFull(){ if(!state[`${cf}_${cs[cf]}`]) state[`${cf}_${cs[cf]}`]={}; state[`${cf}_${cs[cf]}`].done=true; save(); }
+
+// ============================================================
+// CARD SHELL
+// ============================================================
+function renderCard(){
+  const flow=FLOWS[cf]; if(!flow)return;
+  if(cs[cf]>=flow.steps.length) cs[cf]=0;
+  const step=flow.steps[cs[cf]]; if(!step)return;
+  const c=cs[cf]; const total=flow.steps.length;
+
+  // LUONG 2: full Gantt layout
+  if(cf===1){ renderTK(); return; }
+
+  const isLast=c===total-1;
+  const bodyHTML = getFormHTML(cf, c);
+  const extraBtn = (cf===0&&c===5)?`<button class="btn btn-print" onclick="window.print()">🖨 In hợp đồng</button>`:
+                   isLast?`<button class="btn btn-print" onclick="markAllDone()">✓ Hoàn thành luồng</button>`:'';
+  document.getElementById('sc').innerHTML=`
+    <div class="sc-hdr sc-hdr-${cf}">
+      <div class="sc-badge sb${cf}">${c+1}</div>
+      <div>
+        <div class="sc-title sc-title-${cf}">${step.code} — ${step.title}</div>
+        <div class="sc-desc">${step.desc}</div>
+      </div>
+    </div>
+    <div class="ibar">
+      <div class="ibar-item"><div class="ilbl">Người thực hiện</div><div class="ival"><span class="role-badge rb${cf}">${step.nguoi}</span></div></div>
+      <div class="ibar-item"><div class="ilbl">SLA</div><div class="ival">${step.sla}</div></div>
+      <div class="ibar-item"><div class="ilbl">Người duyệt</div><div class="ival">${step.duyet}</div></div>
+    </div>
+    <div class="fb">${bodyHTML}</div>
+    <div class="navr">
+      <span class="navc">Bước ${c+1}/${total}</span>
+      <div class="navb">
+        ${c>0?`<button class="btn" onclick="prevStep()">← Trước</button>`:''}
+        ${extraBtn}
+        ${!isLast?`<button class="btn btn-p${cf}" onclick="nextStep()">Lưu & tiếp →</button>`:
+          isLast&&!extraBtn?`<button class="btn btn-p${cf}" onclick="markAllDone()">✓ Hoàn thành</button>`:''}
+      </div>
+    </div>`;
+  if(cf===0&&c===1) setTimeout(calcBaoGia,100);
+  if(cf===0&&c===4) setTimeout(calcDot,100);
+}
+
+// ============================================================
+// LUONG 2 — GANTT LAYOUT
+// ============================================================
+function renderTK(){
+  const flow=FLOWS[1];
+  document.getElementById('sc').innerHTML=`
+    <div class="sc-hdr sc-hdr-1" style="padding:16px 24px">
+      <div class="sc-badge sb1">⬡</div>
+      <div>
+        <div class="sc-title sc-title-1">Luồng 2 — Triển khai dự án (Wework)</div>
+        <div class="sc-desc">Quản lý tiến độ theo Gantt · Điền form từng giai đoạn bên dưới</div>
+      </div>
+    </div>
+
+    <!-- PROJECT INFO BAR -->
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;border-bottom:1px solid var(--g200)">
+      <div class="ibar-item"><div class="ilbl">Tên dự án</div>
+        <input id="tk-proj-name" value="${esc((state['1_0']||{}).tk1_ten||'')}" placeholder="[KH] Dự án..." style="border:none;background:transparent;font-size:12px;font-weight:500;color:var(--g700);width:100%;padding:2px 0" oninput="saveField('1_0','tk1_ten',this.value)"/></div>
+      <div class="ibar-item"><div class="ilbl">PM</div>
+        <input id="tk-proj-pm" value="${esc((state['1_0']||{}).tk1_pm||'')}" placeholder="Tên PM" style="border:none;background:transparent;font-size:12px;font-weight:500;color:var(--g700);width:100%;padding:2px 0" oninput="saveField('1_0','tk1_pm',this.value)"/></div>
+      <div class="ibar-item"><div class="ilbl">Ngày bắt đầu</div>
+        <input id="tk-proj-bd" type="date" value="${esc((state['1_0']||{}).tk1_bd||'')}" style="border:none;background:transparent;font-size:12px;font-weight:500;color:var(--g700);width:100%;padding:2px 0" oninput="saveField('1_0','tk1_bd',this.value);renderTK()"/></div>
+      <div class="ibar-item" style="border-right:none"><div class="ilbl">Mức độ</div>
+        <select style="border:none;background:transparent;font-size:12px;font-weight:500;color:var(--g700);width:100%;padding:2px 0;font-family:inherit" oninput="saveField('1_0','tk1_mucdo',this.value)">
+          ${['Dễ','Trung bình','Khó'].map(v=>`<option${(state['1_0']||{}).tk1_mucdo===v?' selected':''}>${v}</option>`).join('')}
+        </select>
+      </div>
+    </div>
+
+    <!-- GANTT -->
+    <div class="fb">
+      <div class="stitle st1" style="margin-bottom:14px">Gantt chart tiến độ</div>
+      <div style="overflow-x:auto"><div id="gantt-wrap" style="min-width:750px"></div></div>
+      <p class="hint" style="margin-top:8px">💡 Kéo thả ngày bắt đầu dự án để cập nhật toàn bộ timeline</p>
+    </div>
+
+    <!-- ACCORDION STEPS -->
+    <div class="fb" style="border-top:1px solid var(--g200);padding-top:16px">
+      <div class="stitle st1" style="margin-bottom:14px">Form từng giai đoạn</div>
+      ${flow.steps.map((s,i)=>`
+        <div style="border:1px solid var(--g200);border-radius:10px;margin-bottom:10px;overflow:hidden">
+          <div onclick="toggleTKStep(${i})" style="display:flex;align-items:center;justify-content:space-between;padding:12px 18px;cursor:pointer;background:${(state['1_'+i]||{}).done?'var(--green-light)':'var(--teal-xl)'};border-bottom:1px solid var(--g200)">
+            <div style="display:flex;align-items:center;gap:10px">
+              <div style="width:28px;height:28px;border-radius:50%;background:${(state['1_'+i]||{}).done?'var(--green)':'var(--teal)'};color:#fff;font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center">${(state['1_'+i]||{}).done?'✓':(i+1)}</div>
+              <div>
+                <div style="font-size:13px;font-weight:600;color:var(--teal-dark)">${s.code} — ${s.title}</div>
+                <div style="font-size:11px;color:var(--g500)">${s.nguoi} · SLA: ${s.sla}</div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px">
+              ${(state['1_'+i]||{}).done?'<span style="font-size:11px;font-weight:600;color:var(--green);background:var(--green-light);padding:2px 8px;border-radius:10px;border:1px solid var(--green)">✓ Hoàn thành</span>':''}
+              <span id="tk-acc-arr-${i}" style="font-size:11px;color:var(--g400)">▼</span>
+            </div>
+          </div>
+          <div id="tk-acc-${i}" style="display:none;padding:16px 18px;background:var(--w)">
+            ${getFormHTML(1,i)}
+            <div style="display:flex;gap:8px;margin-top:14px;justify-content:flex-end">
+              <button class="btn btn-p1" onclick="saveTKStep(${i})">Lưu bước này</button>
+              <button class="btn" style="background:var(--green-light);color:var(--green);border-color:var(--green)" onclick="markTKDone(${i})">✓ Đánh dấu hoàn thành</button>
+            </div>
+          </div>
+        </div>`).join('')}
+      <div style="display:flex;justify-content:flex-end;margin-top:8px">
+        <button class="btn btn-p1" onclick="markAllDone()">✓ Hoàn thành Luồng 2</button>
+      </div>
+    </div>`;
+
+  setTimeout(()=>{ renderGantt(); if((state['1_2']||{}).qow_ck) calcQoW(); }, 80);
+}
+
+function saveField(stateKey, field, val){
+  if(!state[stateKey]) state[stateKey]={};
+  state[stateKey][field]=val;
+  save();
+}
+
+function toggleTKStep(i){
+  const panel=document.getElementById(`tk-acc-${i}`);
+  const arr=document.getElementById(`tk-acc-arr-${i}`);
+  if(!panel) return;
+  const open=panel.style.display==='none';
+  panel.style.display=open?'block':'none';
+  if(arr) arr.textContent=open?'▲':'▼';
+  if(open && i===2) setTimeout(calcQoW,80);
+}
+
+function saveTKStep(i){
+  const d={};
+  const panel=document.getElementById(`tk-acc-${i}`);
+  if(!panel) return;
+  panel.querySelectorAll('input,select,textarea').forEach(el=>{
+    if(el.id) d[el.id]=el.type==='checkbox'?el.checked:el.value;
+  });
+  // Radio
+  panel.querySelectorAll('[type="radio"]').forEach(r=>{
+    if(r.closest('.cp')) d[r.name]='p';
+    else if(r.closest('.cf')) d[r.name]='f';
+    else if(r.closest('.cn')) d[r.name]='n';
+  });
+  if(!state['1_'+i]) state['1_'+i]={};
+  Object.assign(state['1_'+i], d);
+  save();
+  // Flash save
+  const btn=event.target;
+  const orig=btn.textContent; btn.textContent='✓ Đã lưu'; btn.style.background='var(--green)';
+  setTimeout(()=>{ btn.textContent=orig; btn.style.background=''; }, 1200);
+}
+
+function markTKDone(i){
+  saveTKStep(i);
+  if(!state['1_'+i]) state['1_'+i]={};
+  state['1_'+i].done=true;
+  save();
+  if(i===4){
+    if(confirm('✓ TK-5 hoàn thành!\n\nChuyển sang Luồng 5 — Tạo phiếu bảo hành tự động?')){
+      // Pre-fill BH state from TK state
+      const tk0=state['1_0']||{}, tk5=state['1_4']||{}, se0=state['0_0']||{}, se4=state['0_4']||{};
+      if(!state['4_0']) state['4_0']={};
+      state['4_0'].bh_kh = se0.kh_name||'';
+      state['4_0'].bh_hd = (state['0_5']||{}).hd_so||'';
+      state['4_0'].bh_pm = tk0.tk1_pm||'';
+      state['4_0'].bh_da = tk0.tk1_da||'';
+      state['4_0'].bh_so_thang = (state['0_4']||{}).tk_bh||'1';
+      state['4_0'].bh_bd = tk5.bt_nghiemthu||'';
+      state['4_0'].bh_sla = (state['0_4']||{}).tk_sla||'8 giờ làm việc';
+      save();
+      cf=4; cs[4]=0; save(); renderAll(); window.scrollTo(0,0); return;
+    }
+  }
+  renderTK();
+  setTimeout(renderGantt, 80);
+}
+
+function markAllDone(){
+  markDoneIfFull();
+  renderStepNav();
+  if(cf===0){
+    if(confirm('✓ Đã hoàn thành Luồng SE!\n\nChuyển sang Luồng 4 — Tạo phiếu đề xuất mua công cụ?')){
+      cf=3; cs[3]=0; save(); renderAll(); window.scrollTo(0,0); return;
+    }
+  } else {
+    alert(`✓ Đã hoàn thành ${FLOWS[cf].label}!`);
+  }
+}
+
+// ============================================================
+// HELPERS
+// ============================================================
+function esc(v){return(v||'').toString().replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function fmtNum(n){return Math.round(n).toLocaleString('vi-VN')}
+function sel(id,opts,cur){return`<select id="${id}">${opts.map(o=>`<option${cur===o?' selected':''}>${o}</option>`).join('')}</select>`}
+function stitle(t,f){return`<div class="stitle st${f}">${t}</div>`}
+
+// ============================================================
+// FORM ROUTING
+// ============================================================
+function getFormHTML(f,c){
+  if(f===0){
+    if(c===0)return fSE1();
+    if(c===1)return fSE2();
+    if(c===2)return fSE3();
+    if(c===3)return fSE4();
+    if(c===4)return fSE5();
+    if(c===5)return fSE6();
+    if(c===6)return fSE7();
+  }
+  if(f===1){
+    if(c===0)return fTK1();
+    if(c===1)return fTK2();
+    if(c===2)return fTK3();
+    if(c===3)return fTK4();
+    if(c===4)return fTK5();
+  }
+  if(f===2){
+    if(c===0)return fWF1();
+    if(c===1)return fWF2();
+    if(c===2)return fWF3();
+  }
+  if(f===3){
+    if(c===0)return fCC1();
+    if(c===1)return fCC2();
+    if(c===2)return fCC3();
+  }
+  if(f===4){
+    if(c===0)return fBH1();
+    if(c===1)return fBH2();
+    if(c===2)return fBH3();
+    if(c===3)return fBH4();
+    if(c===4)return fBH5();
+  }
+  return '<p>Coming soon</p>';
+}
+
+// ============================================================
+// LUỒNG 1 — SE
+// ============================================================
+function fSE1(){
+  const d=D();
+  return `
+  <div class="fs">${stitle('Thông tin khách hàng',0)}
+    <div class="fg fg2">
+      <div class="fgrp"><label class="req">Tên công ty / Khách hàng</label><input id="kh_name" value="${esc(d.kh_name)}" placeholder="Công ty TNHH..."/></div>
+      <div class="fgrp"><label class="req">Mã số thuế</label><input id="kh_mst" value="${esc(d.kh_mst)}" placeholder="0123456789"/></div>
+      <div class="fgrp"><label class="req">Ngành nghề</label>${sel('kh_nganh',['','Bán lẻ','Sản xuất','F&B','Logistics','Bất động sản','Tài chính - Ngân hàng','Y tế','Giáo dục','Công nghệ','Khác'],d.kh_nganh)}</div>
+      <div class="fgrp"><label>Quy mô nhân sự</label>${sel('kh_quymo',['','< 50','50–200','200–500','500–1000','> 1000'],d.kh_quymo)}</div>
+      <div class="fgrp"><label class="req">Người liên hệ</label><input id="kh_lienhe" value="${esc(d.kh_lienhe)}" placeholder="Họ và tên"/></div>
+      <div class="fgrp"><label>Chức vụ</label><input id="kh_chucvu" value="${esc(d.kh_chucvu)}" placeholder="CEO / CFO / Kế toán trưởng..."/></div>
+      <div class="fgrp"><label>Email</label><input id="kh_email" type="email" value="${esc(d.kh_email)}" placeholder="email@company.com"/></div>
+      <div class="fgrp"><label>Số điện thoại</label><input id="kh_sdt" value="${esc(d.kh_sdt)}" placeholder="0901 234 567"/></div>
+      <div class="fgrp"><label>Kênh tiếp nhận</label>${sel('kh_kenh',['','Referral','Cold outreach','Inbound form','Event','Zalo/Facebook','Khác'],d.kh_kenh)}</div>
+      <div class="fgrp"><label>Ngày tiếp nhận</label><input id="kh_ngay" type="date" value="${esc(d.kh_ngay)}"/></div>
+    </div>
+  </div>
+  <div class="fs">${stitle('Bài toán & nhu cầu sơ bộ',0)}
+    <div class="fg">
+      <div class="fgrp"><label class="req">Bài toán chính (pain point)</label><textarea id="kh_baitoan" placeholder="Mô tả vấn đề KH đang gặp phải...">${esc(d.kh_baitoan)}</textarea></div>
+      <div class="fgrp fg fg2">
+        <div class="fgrp"><label>Hệ thống đang dùng</label><input id="kh_hethong" value="${esc(d.kh_hethong)}" placeholder="Base, Misa, SAP, GSheet..."/></div>
+        <div class="fgrp"><label>Kỳ vọng / Deadline KH</label><input id="kh_kyvong" value="${esc(d.kh_kyvong)}" placeholder="Cần có báo cáo trước..."/></div>
+      </div>
+      <div class="fgrp"><label>Ghi chú thêm</label><textarea id="kh_ghichu" placeholder="Thông tin bổ sung...">${esc(d.kh_ghichu)}</textarea></div>
+    </div>
+  </div>`;
+}
+
+function fSE2(){
+  const d=D();
+  const meetings=d.meetings||[{ngay:'',hinhthuc:'Online',thamgia:'',record:false,recap:''}];
+  const baogia=d.baogia||[{hangmuc:'',mota:'',sl:1,dongia:''}];
+  return `
+  <div class="fs">${stitle('Kế hoạch tuần',0)}
+    <div class="fg fg2">
+      <div class="fgrp"><label>Tuần làm việc</label><input id="tuan" value="${esc(d.tuan)}" placeholder="Tuần 3 / T4/2025"/></div>
+      <div class="fgrp"><label>Mục tiêu tuần</label><input id="muctieu" value="${esc(d.muctieu)}" placeholder="Hoàn thành khảo sát & báo giá"/></div>
+    </div>
+    <div class="fgrp" style="margin-top:10px"><label>Chi tiết kế hoạch công việc</label>
+      <textarea id="kehoach" placeholder="- Ngày X: Gặp KH&#10;- Ngày X+1: Soạn proposal&#10;- Ngày X+2: Gửi báo giá...">${esc(d.kehoach)}</textarea></div>
+  </div>
+
+  <div class="fs">${stitle('Bảng thống kê Meeting',0)}
+    <div class="tw"><table>
+      <thead><tr><th style="width:110px">Ngày</th><th style="width:95px">Hình thức</th><th>Thành phần tham gia</th><th style="width:80px;text-align:center">Record</th><th>Recap / Ghi chú</th><th style="width:28px"></th></tr></thead>
+      <tbody id="tb-meeting">${meetings.map((m,i)=>mRow(m,i)).join('')}</tbody>
+    </table></div>
+    <button class="tadd tadd-0" onclick="addMRow()">+ Thêm buổi meeting</button>
+  </div>
+
+  <div class="fs">${stitle('Báo giá dịch vụ',0)}
+    <div class="fg fg3" style="margin-bottom:10px">
+      <div class="fgrp"><label>Loại dịch vụ</label>${sel('loai_dv',['Triển khai (Deploy)','Bảo trì (Maintain)','Tư vấn','Tích hợp dữ liệu','Combo'],d.loai_dv)}</div>
+      <div class="fgrp"><label>Mức độ phức tạp</label>${sel('muc_do',['Dễ','Trung bình','Khó'],d.muc_do)}</div>
+      <div class="fgrp"><label>Thời gian thực hiện (tháng)</label><input id="tg_th" type="number" min="1" value="${esc(d.tg_th)}" placeholder="VD: 3"/></div>
+    </div>
+    <div class="tw"><table>
+      <thead><tr><th>Hạng mục</th><th>Mô tả</th><th style="width:60px">SL</th><th style="width:120px">Đơn giá (VNĐ)</th><th style="width:120px">Thành tiền</th><th style="width:28px"></th></tr></thead>
+      <tbody id="tb-baogia">${baogia.map((b,i)=>bgRow(b,i)).join('')}</tbody>
+      <tfoot><tr style="background:var(--g100)">
+        <td colspan="4" style="text-align:right;font-weight:600;font-size:13px;padding:8px 10px">Tổng giá trị:</td>
+        <td class="num-right" id="tong-gia" style="padding:8px 10px;font-size:14px">0 VNĐ</td><td></td>
+      </tr></tfoot>
+    </table></div>
+    <button class="tadd tadd-0" onclick="addBGRow()">+ Thêm hạng mục</button>
+    <div class="fg fg2" style="margin-top:10px">
+      <div class="fgrp"><label>Chiết khấu / Giảm giá (%)</label><input id="chiet_khau" type="number" min="0" max="100" value="${esc(d.chiet_khau)||0}" oninput="calcBaoGia()"/></div>
+      <div class="fgrp"><label>Ghi chú báo giá</label><input id="ghichu_bg" value="${esc(d.ghichu_bg)}" placeholder="Báo giá có hiệu lực 30 ngày..."/></div>
+    </div>
+  </div>`;
+}
+
+function mRow(m,i){return`<tr>
+  <td><input type="date" value="${esc(m.ngay)}"/></td>
+  <td><select>${['Online','Offline','Hybrid'].map(v=>`<option${m.hinhthuc===v?' selected':''}>${v}</option>`).join('')}</select></td>
+  <td><input value="${esc(m.thamgia)}" placeholder="SE, KH CEO..."/></td>
+  <td style="text-align:center"><input type="checkbox" ${m.record?'checked':''} style="width:auto;height:16px"/></td>
+  <td><textarea style="min-height:32px" placeholder="Tóm tắt nội dung...">${esc(m.recap)}</textarea></td>
+  <td><button class="tdel" onclick="this.closest('tr').remove()">×</button></td>
+</tr>`}
+
+function bgRow(b,i){return`<tr>
+  <td><input value="${esc(b.hangmuc)}" placeholder="Báo cáo doanh thu..." oninput="calcBaoGia()"/></td>
+  <td><input value="${esc(b.mota)}" placeholder="Mô tả ngắn" oninput="calcBaoGia()"/></td>
+  <td><input type="number" min="1" value="${b.sl||1}" style="text-align:center" oninput="calcBaoGia()"/></td>
+  <td><input type="number" min="0" value="${esc(b.dongia)}" placeholder="0" oninput="calcBaoGia()" style="text-align:right"/></td>
+  <td class="num-right" id="tt-bg-${i}">0</td>
+  <td><button class="tdel" onclick="this.closest('tr').remove();calcBaoGia()">×</button></td>
+</tr>`}
+
+let bgIdx=1;
+function addBGRow(){document.getElementById('tb-baogia').insertAdjacentHTML('beforeend',bgRow({},bgIdx++));calcBaoGia()}
+function addMRow(){const t=document.getElementById('tb-meeting');t.insertAdjacentHTML('beforeend',mRow({hinhthuc:'Online'},t.rows.length))}
+
+function calcBaoGia(){
+  let tot=0;
+  document.querySelectorAll('#tb-baogia tr').forEach((tr,i)=>{
+    const ins=tr.querySelectorAll('input');
+    const sl=parseFloat(ins[2]?.value)||0, dg=parseFloat(ins[3]?.value)||0, tt=sl*dg;
+    tot+=tt;
+    const el=document.getElementById(`tt-bg-${i}`);
+    if(el)el.textContent=fmtNum(tt)+' ₫';
+  });
+  const ck=parseFloat(document.getElementById('chiet_khau')?.value)||0;
+  const el=document.getElementById('tong-gia');
+  if(el)el.textContent=fmtNum(tot*(1-ck/100))+' VNĐ'+(ck>0?` (−${ck}% CK)`:'');
+}
+
+function fSE3(){
+  const d=D();
+  const CK=['Phạm vi dịch vụ khớp nhu cầu khảo sát','Giá đúng khung định sẵn của team','Phân loại độ khó dự án đúng','Level nhân sự phân công phù hợp','Timeline triển khai hợp lý','Điều khoản bảo trì ghi rõ','Không có hạng mục ngoài khả năng team'];
+  const d0=state['0_0']||{}, d1=state['0_1']||{};
+  return `
+  <div class="fs">${stitle('Thông tin đang review',0)}
+    <div class="fg fg2">
+      <div class="fgrp"><label>Khách hàng</label><input id="r_kh" value="${esc(d.r_kh||d0.kh_name)}" placeholder="Tự động từ SE-1"/></div>
+      <div class="fgrp"><label>Loại dịch vụ</label><input id="r_dv" value="${esc(d.r_dv||d1.loai_dv)}" placeholder="Tự động từ SE-2"/></div>
+      <div class="fgrp"><label>Tổng giá trị báo giá (VNĐ)</label><input id="r_gia" value="${esc(d.r_gia)}" placeholder="Nhập giá trị"/></div>
+      <div class="fgrp"><label>Người review</label><input id="r_nguoi" value="${esc(d.r_nguoi)}" placeholder="Tên Team Lead / Head of Data"/></div>
+      <div class="fgrp"><label>Ngày review</label><input id="r_ngay" type="date" value="${esc(d.r_ngay)}"/></div>
+    </div>
+  </div>
+  <div class="fs">${stitle('Checklist review báo giá',0)}
+    ${CK.map((item,i)=>`<div class="ck-row">
+      <div class="ck-opts">
+        <label class="cko${d['ck'+i]==='p'?' cp':''}" onclick="setCk('ck${i}','p',this)"><input type="radio" name="r_ck${i}" value="p"/>✓ Đạt</label>
+        <label class="cko${d['ck'+i]==='f'?' cf':''}" onclick="setCk('ck${i}','f',this)"><input type="radio" name="r_ck${i}" value="f"/>✗ Không</label>
+        <label class="cko${d['ck'+i]==='n'?' cn':''}" onclick="setCk('ck${i}','n',this)"><input type="radio" name="r_ck${i}" value="n"/>— N/A</label>
+      </div>
+      <span style="font-size:13px;line-height:1.5">${item}</span>
+    </div>`).join('')}
+  </div>
+  <div class="fs">${stitle('Kết luận',0)}
+    <div class="fg">
+      <div class="fgrp"><label>Kết quả review</label>${sel('r_ketqua',['','✓ Duyệt — gửi KH','⚠ Duyệt có điều kiện','✗ Không duyệt — làm lại'],d.r_ketqua)}</div>
+      <div class="fgrp"><label>Ghi chú / yêu cầu chỉnh sửa</label><textarea id="r_ghichu" placeholder="Liệt kê điểm cần chỉnh...">${esc(d.r_ghichu)}</textarea></div>
+    </div>
+  </div>`;
+}
+
+function setCk(key,val,el){
+  document.querySelectorAll(`[name="r_${key}"]`).forEach(r=>r.closest('.cko').classList.remove('cp','cf','cn'));
+  el.classList.add(val==='p'?'cp':val==='f'?'cf':'cn');
+}
+
+function fSE4(){
+  const d=D();
+  return `
+  <div class="fs">${stitle('Phản hồi khách hàng',0)}
+    <div class="fg fg2">
+      <div class="fgrp"><label>Ngày gửi proposal</label><input id="ph_gui" type="date" value="${esc(d.ph_gui)}"/></div>
+      <div class="fgrp"><label>Ngày nhận phản hồi</label><input id="ph_nhan" type="date" value="${esc(d.ph_nhan)}"/></div>
+      <div class="fgrp"><label class="req">Kết quả phản hồi</label>${sel('ph_kq',['','✓ Đồng ý — tiến hành ký HĐ','⚠ Yêu cầu điều chỉnh','✗ Từ chối'],d.ph_kq)}</div>
+      <div class="fgrp"><label>Người phản hồi (phía KH)</label><input id="ph_nguoi" value="${esc(d.ph_nguoi)}" placeholder="Tên · Chức vụ"/></div>
+    </div>
+    <div class="fgrp" style="margin-top:10px"><label>Nội dung phản hồi / yêu cầu điều chỉnh</label>
+      <textarea id="ph_nd" placeholder="Ghi chi tiết phản hồi...">${esc(d.ph_nd)}</textarea></div>
+  </div>
+  <div class="fs">${stitle('Xử lý & hành động tiếp theo',0)}
+    <div class="fg fg2">
+      <div class="fgrp"><label>Hành động tiếp theo</label>${sel('ph_action',['','Tiến hành soạn HĐ','Điều chỉnh báo giá → quay SE-2','Chuyển sang xử lý khuyến mại','Lưu hồ sơ — kết thúc'],d.ph_action)}</div>
+      <div class="fgrp"><label>SE phụ trách</label><input id="ph_se" value="${esc(d.ph_se)}" placeholder="Tên SE xử lý"/></div>
+    </div>
+    <div class="fgrp" style="margin-top:10px"><label>Ghi chú bổ sung</label><textarea id="ph_gc" placeholder="Lý do từ chối, điều kiện đặc biệt...">${esc(d.ph_gc)}</textarea></div>
+  </div>`;
+}
+
+function fSE5(){
+  const d=D(); const d1=state['0_1']||{};
+  const dots=d.dots||[{dkien:'',tl:'',gt:''}];
+  return `
+  <div class="fs">${stitle('Điều khoản thanh toán',0)}
+    <div class="fg fg3">
+      <div class="fgrp"><label class="req">Tổng giá trị HĐ (VNĐ)</label><input id="tk_tong" type="number" value="${esc(d.tk_tong)}" placeholder="0" oninput="calcDot()"/></div>
+      <div class="fgrp"><label class="req">Số tháng HĐ</label><input id="tk_thang" type="number" min="1" value="${esc(d.tk_thang)}" placeholder="VD: 12"/></div>
+      <div class="fgrp"><label class="req">Số đợt thanh toán</label><input id="tk_sodt" type="number" min="1" value="${esc(d.tk_sodt)||1}" placeholder="VD: 3" oninput="updateDotTable()"/></div>
+    </div>
+    <div class="fg fg2" style="margin-top:10px">
+      <div class="fgrp"><label>Hình thức thanh toán</label>${sel('tk_httt',['Chuyển khoản ngân hàng','Tiền mặt','Quẹt thẻ','Khác'],d.tk_httt)}</div>
+      <div class="fgrp"><label>Số tài khoản / Ngân hàng</label><input id="tk_sotk" value="${esc(d.tk_sotk)}" placeholder="NH · Số TK · Tên TK"/></div>
+    </div>
+  </div>
+  <div class="fs">${stitle('Chi tiết các đợt thanh toán',0)}
+    <div class="tw"><table>
+      <thead><tr><th style="width:55px">Đợt</th><th>Thời điểm / Điều kiện</th><th style="width:80px">Tỉ lệ (%)</th><th style="width:130px">Giá trị (VNĐ)</th></tr></thead>
+      <tbody id="tb-dots">${dots.map((dt,i)=>dotRow(dt,i)).join('')}</tbody>
+    </table></div>
+  </div>
+  <div class="fs">${stitle('Bảo hành & bảo trì',0)}
+    <div class="fg fg3">
+      <div class="fgrp"><label class="req">Số tháng bảo hành</label><input id="tk_bh" type="number" min="0" value="${esc(d.tk_bh)||1}"/></div>
+      <div class="fgrp"><label>Ngày bắt đầu BH</label><input id="tk_bd_bh" type="date" value="${esc(d.tk_bd_bh)}"/></div>
+      <div class="fgrp"><label>Ngày kết thúc BH</label><input id="tk_kt_bh" type="date" value="${esc(d.tk_kt_bh)}"/></div>
+    </div>
+    <div class="fg fg2" style="margin-top:10px">
+      <div class="fgrp"><label>SLA phản hồi sự cố</label>${sel('tk_sla',['4 giờ làm việc','8 giờ làm việc','1 ngày làm việc','2 ngày làm việc'],d.tk_sla)}</div>
+      <div class="fgrp"><label>Tần suất báo cáo BH</label>${sel('tk_tsuat',['2 tuần/lần','1 tháng/lần','Theo yêu cầu'],d.tk_tsuat)}</div>
+    </div>
+    <div class="fgrp" style="margin-top:10px"><label>Ghi chú điều khoản đặc biệt</label><textarea id="tk_gc" placeholder="Các điều khoản thêm ngoài chuẩn...">${esc(d.tk_gc)}</textarea></div>
+  </div>`;
+}
+
+function dotRow(dt,i){return`<tr>
+  <td style="text-align:center;font-weight:600;color:var(--blue)">Đợt ${i+1}</td>
+  <td><input class="dot-dk" value="${esc(dt.dkien)}" placeholder="Sau ký HĐ / Sau nghiệm thu..."/></td>
+  <td><input class="dot-tl" type="number" min="0" max="100" value="${esc(dt.tl)}" placeholder="%" oninput="calcDot()"/></td>
+  <td class="num-right dot-gt">${dt.gt||'0 VNĐ'}</td>
+</tr>`}
+
+function calcDot(){
+  const tot=parseFloat(document.getElementById('tk_tong')?.value)||0;
+  document.querySelectorAll('.dot-tl').forEach(inp=>{
+    const tl=parseFloat(inp.value)||0;
+    inp.closest('tr').querySelector('.dot-gt').textContent=fmtNum(tot*tl/100)+' VNĐ';
+  });
+}
+
+function updateDotTable(){
+  const n=parseInt(document.getElementById('tk_sodt')?.value)||1;
+  const tb=document.getElementById('tb-dots'); if(!tb)return;
+  tb.innerHTML='';
+  for(let i=0;i<n;i++) tb.insertAdjacentHTML('beforeend',dotRow({},i));
+  calcDot();
+}
+
+function fSE6(){
+  const d=D(), d0=state['0_0']||{}, d1=state['0_1']||{}, d4=state['0_4']||{};
+  const kh=d.f_kh||d0.kh_name||'...';
+  const mst=d.f_mst||d0.kh_mst||'...';
+  const dv=d.f_dv||d1.loai_dv||'...';
+  const gia=fmtNum(parseFloat(d4.tk_tong)||0);
+  const thang=d4.tk_thang||'...';
+  const sodt=d4.tk_sodt||'...';
+  const bh=d4.tk_bh||'...';
+  const sla=d4.tk_sla||'8 giờ làm việc';
+  const tsuat=d4.tk_tsuat||'2 tuần/lần';
+  const httt=d4.tk_httt||'chuyển khoản ngân hàng';
+  return `
+  <div class="fs">${stitle('Thông tin hợp đồng',0)}
+    <div class="fg fg2">
+      <div class="fgrp"><label>Số hợp đồng</label><input id="hd_so" value="${esc(d.hd_so)}" placeholder="HĐ-2025-001"/></div>
+      <div class="fgrp"><label>Ngày ký dự kiến</label><input id="hd_ngay" type="date" value="${esc(d.hd_ngay)}"/></div>
+    </div>
+  </div>
+  <div class="fs">${stitle('Mẫu hợp đồng — click ô gạch chân để chỉnh trực tiếp',0)}
+  <div class="hd-box">
+    <div class="hd-center" style="margin-bottom:18px">
+      <div style="font-weight:700;font-size:12px;letter-spacing:.06em;color:var(--g500);text-transform:uppercase">Cộng hòa xã hội chủ nghĩa Việt Nam</div>
+      <div style="font-size:12px;color:var(--g500)">Độc lập – Tự do – Hạnh phúc</div>
+      <div style="font-weight:700;font-size:16px;margin-top:12px">HỢP ĐỒNG DỊCH VỤ DATA</div>
+      <div>Số: <span class="hd-fill" contenteditable>${esc(d.hd_so||'HĐ-____-____')}</span> &nbsp;|&nbsp; Ngày: <span class="hd-fill" contenteditable>${esc(d.hd_ngay||'__ / __ / 2025')}</span></div>
+    </div>
+    <p><strong>Bên cung cấp dịch vụ (Bên A):</strong> Công ty CP Công nghệ Base.vn</p>
+    <p><strong>Bên sử dụng dịch vụ (Bên B):</strong> <span class="hd-fill" contenteditable>${kh}</span></p>
+    <p><strong>Mã số thuế Bên B:</strong> <span class="hd-fill" contenteditable>${mst}</span></p>
+    <br/>
+    <p><strong>Điều 1. Phạm vi dịch vụ</strong></p>
+    <p>Bên A cung cấp dịch vụ <span class="hd-fill" contenteditable>${dv}</span> theo yêu cầu của Bên B, bao gồm các hạng mục chi tiết tại Phụ lục đính kèm.</p>
+    <br/>
+    <p><strong>Điều 2. Thời hạn hợp đồng</strong></p>
+    <p>Hợp đồng có hiệu lực trong <span class="hd-fill" contenteditable>${thang}</span> tháng kể từ ngày ký.</p>
+    <br/>
+    <p><strong>Điều 3. Giá trị hợp đồng & thanh toán</strong></p>
+    <p>Tổng giá trị hợp đồng: <span class="hd-fill" contenteditable>${gia}</span> VNĐ (chưa bao gồm VAT).</p>
+    <p>Hình thức thanh toán: <span class="hd-fill" contenteditable>${httt}</span>.</p>
+    <p>Chia thành <span class="hd-fill" contenteditable>${sodt}</span> đợt theo Phụ lục Thanh toán đính kèm.</p>
+    <br/>
+    <p><strong>Điều 4. Bảo hành & bảo trì</strong></p>
+    <p>Bên A cam kết bảo hành hệ thống trong <span class="hd-fill" contenteditable>${bh}</span> tháng sau nghiệm thu.</p>
+    <p>SLA phản hồi sự cố: <span class="hd-fill" contenteditable>${sla}</span>.</p>
+    <p>Tần suất báo cáo tình hình hệ thống: <span class="hd-fill" contenteditable>${tsuat}</span>.</p>
+    <br/>
+    <p><strong>Điều 5. Trách nhiệm các bên</strong></p>
+    <p>Bên A chịu trách nhiệm đảm bảo chất lượng sản phẩm theo tiêu chuẩn QD-DATA-02. Bên B có trách nhiệm cung cấp đầy đủ dữ liệu và tài khoản truy cập cần thiết.</p>
+    <br/>
+    <p><strong>Điều 6. Điều khoản chung</strong></p>
+    <p>Hai bên cam kết thực hiện đúng các điều khoản trong hợp đồng. Mọi tranh chấp giải quyết thông qua thương lượng trước, sau đó theo pháp luật Việt Nam.</p>
+    <br/>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:24px;text-align:center;font-size:13px">
+      <div><div style="font-weight:600">ĐẠI DIỆN BÊN A</div><div style="font-size:11px;color:var(--g500)">(Ký tên, đóng dấu)</div><br/><br/><br/><div>.................................</div></div>
+      <div><div style="font-weight:600">ĐẠI DIỆN BÊN B</div><div style="font-size:11px;color:var(--g500)">(Ký tên, đóng dấu)</div><br/><br/><br/><div>.................................</div></div>
+    </div>
+  </div>
+  <p class="hint">💡 Click vào ô màu xanh để chỉnh sửa trực tiếp · Dữ liệu tự lấy từ các bước trước</p>
+  </div>`;
+}
+
+function fSE7(){
+  const d=D();
+  const CK=['Hợp đồng đã ký (bản scan + bản cứng)','SOW đầy đủ hạng mục và milestone','Biên bản khảo sát','Tài khoản truy cập hệ thống KH','Lịch kickoff đã xác nhận với PM','Dự án đã tạo trên Wework','Brief KH đã gửi cho toàn team dự án'];
+  return `
+  <div class="fs">${stitle('Thông tin bàn giao',0)}
+    <div class="fg fg2">
+      <div class="fgrp"><label>Ngày bàn giao</label><input id="bg_ngay" type="date" value="${esc(d.bg_ngay)}"/></div>
+      <div class="fgrp"><label>Project Manager nhận</label><input id="bg_pm" value="${esc(d.bg_pm)}" placeholder="Tên PM phụ trách"/></div>
+      <div class="fgrp"><label>Link dự án Wework</label><input id="bg_ww" value="${esc(d.bg_ww)}" placeholder="https://app.base.vn/..."/></div>
+      <div class="fgrp"><label>Ngày kickoff</label><input id="bg_kick" type="date" value="${esc(d.bg_kick)}"/></div>
+    </div>
+  </div>
+  <div class="fs">${stitle('Checklist bàn giao',0)}
+    ${CK.map((item,i)=>`<div class="ck-row">
+      <input type="checkbox" id="bgck${i}" ${d['bgck'+i]?'checked':''} style="width:16px;height:16px;flex-shrink:0"/>
+      <label for="bgck${i}" style="font-size:13px;cursor:pointer">${item}</label>
+    </div>`).join('')}
+  </div>
+  <div class="fs">${stitle('Ghi chú bàn giao',0)}
+    <div class="fgrp"><textarea id="bg_gc" placeholder="Lưu ý đặc biệt cho PM, thông tin nhạy cảm...">${esc(d.bg_gc)}</textarea></div>
+  </div>`;
+}
+
+// ============================================================
+// LUỒNG 2 — TRIỂN KHAI
+// ============================================================
+function fTK1(){
+  const d=D();
+  const tasks=d.tasks||[{ten:'',assignee:'',deadline:'',trang_thai:'Chưa bắt đầu'}];
+  return `
+  <div class="fs">${stitle('Thông tin dự án',1)}
+    <div class="fg fg2">
+      <div class="fgrp"><label>Tên dự án</label><input id="tk1_ten" value="${esc(d.tk1_ten)}" placeholder="VD: [KH ABC] Triển khai báo cáo Q1"/></div>
+      <div class="fgrp"><label>Link Wework</label><input id="tk1_ww" value="${esc(d.tk1_ww)}" placeholder="https://app.base.vn/..."/></div>
+      <div class="fgrp"><label>Project Manager</label><input id="tk1_pm" value="${esc(d.tk1_pm)}" placeholder="Tên PM"/></div>
+      <div class="fgrp"><label>Ngày bắt đầu dự án</label><input id="tk1_bd" type="date" value="${esc(d.tk1_bd)}"/></div>
+      <div class="fgrp"><label>Ngày kết thúc dự kiến</label><input id="tk1_kt" type="date" value="${esc(d.tk1_kt)}"/></div>
+      <div class="fgrp"><label>Mức độ dự án</label>${sel('tk1_mucdo',['Dễ','Trung bình','Khó'],d.tk1_mucdo)}</div>
+    </div>
+  </div>
+  <div class="fs">${stitle('Phân công nhân sự',1)}
+    <div class="fg fg3">
+      <div class="fgrp"><label>Data Engineer</label><input id="tk1_de" value="${esc(d.tk1_de)}" placeholder="Tên DE"/></div>
+      <div class="fgrp"><label>Data Analyst</label><input id="tk1_da" value="${esc(d.tk1_da)}" placeholder="Tên DA (level tùy độ khó)"/></div>
+      <div class="fgrp"><label>Team Leader</label><input id="tk1_lead" value="${esc(d.tk1_lead)}" placeholder="Tên Leader phụ trách"/></div>
+    </div>
+  </div>
+  <div class="fs">${stitle('Danh sách task Wework',1)}
+    <div class="tw"><table>
+      <thead><tr><th>Tên task</th><th style="width:120px">Assignee</th><th style="width:110px">Deadline</th><th style="width:130px">Trạng thái</th><th style="width:28px"></th></tr></thead>
+      <tbody id="tb-tasks">${tasks.map((t,i)=>taskRow(t,i)).join('')}</tbody>
+    </table></div>
+    <button class="tadd tadd-1" onclick="addTaskRow()">+ Thêm task</button>
+  </div>
+  </div>`;
+}
+
+function taskRow(t,i){return`<tr>
+  <td><input value="${esc(t.ten)}" placeholder="Tên task..."/></td>
+  <td><input value="${esc(t.assignee)}" placeholder="DE / DA..."/></td>
+  <td><input type="date" value="${esc(t.deadline)}"/></td>
+  <td><select>${['Chưa bắt đầu','Đang thực hiện','Chờ duyệt','Hoàn thành'].map(v=>`<option${t.trang_thai===v?' selected':''}>${v}</option>`).join('')}</select></td>
+  <td><button class="tdel" onclick="this.closest('tr').remove()">×</button></td>
+</tr>`}
+function addTaskRow(){document.getElementById('tb-tasks').insertAdjacentHTML('beforeend',taskRow({trang_thai:'Chưa bắt đầu'},0))}
+
+function fTK2(){
+  const d=D();
+  return `
+  <div class="fs">${stitle('Thông tin data pipeline',1)}
+    <div class="fg fg2">
+      <div class="fgrp"><label>Tên KH / Dự án</label><input id="de_kh" value="${esc(d.de_kh)}" placeholder="Tự điền từ TK-1..."/></div>
+      <div class="fgrp"><label>Data Engineer phụ trách</label><input id="de_name" value="${esc(d.de_name)}" placeholder="Tên DE"/></div>
+      <div class="fgrp"><label>Nguồn dữ liệu đầu vào</label><input id="de_nguon" value="${esc(d.de_nguon)}" placeholder="Base, Misa, MySQL, GSheet..."/></div>
+      <div class="fgrp"><label>Công cụ sử dụng</label><input id="de_tool" value="${esc(d.de_tool)}" placeholder="BigQuery, dbt, Airbyte..."/></div>
+      <div class="fgrp"><label>Ngày bắt đầu</label><input id="de_bd" type="date" value="${esc(d.de_bd)}"/></div>
+      <div class="fgrp"><label>Ngày hoàn thành dự kiến</label><input id="de_kt" type="date" value="${esc(d.de_kt)}"/></div>
+    </div>
+  </div>
+  <div class="fs">${stitle('Checklist chất lượng data pipeline',1)}
+    ${['Data load đúng — không mất record','Tần suất refresh đúng yêu cầu','Có log lỗi và cơ chế cảnh báo','Tất cả bảng chung 1 cơ sở dữ liệu','1 chỉ số → 1 nguồn dữ liệu duy nhất','Data mart sẵn sàng cho DA kết nối'].map((item,i)=>`
+    <div class="ck-row">
+      <div class="ck-opts">
+        <label class="cko${d['de_ck'+i]==='p'?' cp':''}" onclick="setCkG('de_ck${i}','p',this)"><input type="radio" name="de_ck${i}" value="p"/>✓ Đạt</label>
+        <label class="cko${d['de_ck'+i]==='f'?' cf':''}" onclick="setCkG('de_ck${i}','f',this)"><input type="radio" name="de_ck${i}" value="f"/>✗ Chưa</label>
+      </div>
+      <span style="font-size:13px">${item}</span>
+    </div>`).join('')}
+  </div>
+  <div class="fs">${stitle('Ghi chú kỹ thuật',1)}
+    <div class="fgrp"><textarea id="de_gc" placeholder="Mô tả cấu trúc data mart, lưu ý kỹ thuật...">${esc(d.de_gc)}</textarea></div>
+  </div>`;
+}
+
+function setCkG(key,val,el){
+  document.querySelectorAll(`[name="${key}"]`).forEach(r=>r.closest('.cko').classList.remove('cp','cf','cn'));
+  el.classList.add(val==='p'?'cp':'cf');
+}
+
+function fTK3(){
+  const d=D();
+  return `
+  <div class="fs">${stitle('Thông tin báo cáo',1)}
+    <div class="fg fg2">
+      <div class="fgrp"><label>DA phụ trách</label><input id="da_name" value="${esc(d.da_name)}" placeholder="Tên DA"/></div>
+      <div class="fgrp"><label>Level DA</label>${sel('da_level',['Fresher','Junior','Middle','Senior 1','Senior 2'],d.da_level)}</div>
+      <div class="fgrp"><label>BI Tool sử dụng</label>${sel('da_tool',['Power BI','Looker Studio','Google Sheet','Tableau','Khác'],d.da_tool)}</div>
+      <div class="fgrp"><label>Số báo cáo cần xây</label><input id="da_sobc" type="number" min="1" value="${esc(d.da_sobc)}" placeholder="VD: 5"/></div>
+      <div class="fgrp"><label>Ngày bắt đầu</label><input id="da_bd" type="date" value="${esc(d.da_bd)}"/></div>
+      <div class="fgrp"><label>Ngày hoàn thành dự kiến</label><input id="da_kt" type="date" value="${esc(d.da_kt)}"/></div>
+    </div>
+    <div class="fgrp" style="margin-top:10px"><label>Mô tả yêu cầu báo cáo</label>
+      <textarea id="da_yc" placeholder="Danh sách báo cáo, chỉ số cần hiển thị...">${esc(d.da_yc)}</textarea></div>
+  </div>
+  <div class="fs">${stitle('Checklist chất lượng báo cáo (QD-DATA-02)',1)}
+    ${['Dữ liệu lấy chung từ 1 data model','1 chỉ số → 1 nguồn dữ liệu duy nhất','Tên chart/chỉ số nhất quán toàn báo cáo','Có trang HDSD và blueprint báo cáo','Đúng loại chart theo context (Storytelling with Data)','Thẩm mỹ màu sắc đúng Color Theory','Bố cục Dashboard Information Architecture','Format số liệu đúng, nhãn dữ liệu rõ ràng'].map((item,i)=>`
+    <div class="ck-row">
+      <div class="ck-opts">
+        <label class="cko${d['bc_ck'+i]==='p'?' cp':''}" onclick="setCkG('bc_ck${i}','p',this)"><input type="radio" name="bc_ck${i}" value="p"/>✓ Đạt</label>
+        <label class="cko${d['bc_ck'+i]==='f'?' cf':''}" onclick="setCkG('bc_ck${i}','f',this)"><input type="radio" name="bc_ck${i}" value="f"/>✗ Chưa</label>
+        <label class="cko${d['bc_ck'+i]==='n'?' cn':''}" onclick="setCkG('bc_ck${i}','n',this)"><input type="radio" name="bc_ck${i}" value="n"/>— N/A</label>
+      </div>
+      <span style="font-size:13px">${item}</span>
+    </div>`).join('')}
+  </div>
+  <div class="fs">${stitle('Đánh giá chất lượng (QoW)',1)}
+    <div class="fg fg2">
+      <div class="fgrp"><label>Điểm checklist team (30%)</label><input id="qow_ck" type="number" min="1" max="5" step="0.5" value="${esc(d.qow_ck)}" placeholder="1–5" oninput="calcQoW()"/></div>
+      <div class="fgrp"><label>Điểm Leader/Manager (40%)</label><input id="qow_lead" type="number" min="1" max="5" step="0.5" value="${esc(d.qow_lead)}" placeholder="1–5" oninput="calcQoW()"/></div>
+      <div class="fgrp"><label>Điểm KH (15%)</label><input id="qow_kh" type="number" min="1" max="5" step="0.5" value="${esc(d.qow_kh)}" placeholder="1–5" oninput="calcQoW()"/></div>
+      <div class="fgrp"><label>Điểm team liên quan (15%)</label><input id="qow_team" type="number" min="1" max="5" step="0.5" value="${esc(d.qow_team)}" placeholder="1–5" oninput="calcQoW()"/></div>
+    </div>
+    <div style="margin-top:10px;padding:12px 16px;background:var(--teal-light);border-radius:8px;font-size:14px;font-weight:600;color:var(--teal-dark)">
+      QoW = <span id="qow-result">—</span> / 5
+      <span id="qow-tag" style="margin-left:10px;font-size:12px"></span>
+    </div>
+  </div>`;
+}
+
+function calcQoW(){
+  const ck=parseFloat(document.getElementById('qow_ck')?.value)||0;
+  const lead=parseFloat(document.getElementById('qow_lead')?.value)||0;
+  const kh=parseFloat(document.getElementById('qow_kh')?.value)||0;
+  const team=parseFloat(document.getElementById('qow_team')?.value)||0;
+  const score=ck*0.3+lead*0.4+kh*0.15+team*0.15;
+  const el=document.getElementById('qow-result');
+  const tag=document.getElementById('qow-tag');
+  if(el){el.textContent=score.toFixed(2);}
+  if(tag){
+    if(score>=4.5)tag.innerHTML='<span class="tag-pass">Đạt xuất sắc</span>';
+    else if(score>=3.5)tag.innerHTML='<span class="tag-pass">Đạt</span>';
+    else tag.innerHTML='<span class="tag-fail">Chưa đạt</span>';
+  }
+}
+
+function fTK4(){
+  const d=D();
+  return `
+  <div class="fs">${stitle('Thông tin kiểm thử',1)}
+    <div class="fg fg2">
+      <div class="fgrp"><label>Người QA</label><input id="qa_name" value="${esc(d.qa_name)}" placeholder="Tên DA / QA team"/></div>
+      <div class="fgrp"><label>Ngày kiểm thử</label><input id="qa_ngay" type="date" value="${esc(d.qa_ngay)}"/></div>
+    </div>
+  </div>
+  <div class="fs">${stitle('Checklist QA (100% phải pass)',1)}
+    ${['Số liệu khớp 100% với data gốc KH','Không có báo cáo trống / lỗi hiển thị','Tất cả filter / slicer hoạt động đúng','Refresh data đúng thời điểm','Tên chỉ số nhất quán với yêu cầu HĐ','Thẩm mỹ đúng chuẩn Color Theory','Trang HDSD đầy đủ và rõ ràng','Không có lỗi logic trong công thức'].map((item,i)=>`
+    <div class="ck-row">
+      <div class="ck-opts">
+        <label class="cko${d['qa_ck'+i]==='p'?' cp':''}" onclick="setCkG('qa_ck${i}','p',this)"><input type="radio" name="qa_ck${i}" value="p"/>✓ Pass</label>
+        <label class="cko${d['qa_ck'+i]==='f'?' cf':''}" onclick="setCkG('qa_ck${i}','f',this)"><input type="radio" name="qa_ck${i}" value="f"/>✗ Fail</label>
+      </div>
+      <span style="font-size:13px">${item}</span>
+    </div>`).join('')}
+  </div>
+  <div class="fs">${stitle('Biên bản QA',1)}
+    <div class="fg">
+      <div class="fgrp"><label>Kết quả tổng thể</label>${sel('qa_kq',['','✓ Pass toàn bộ — chuyển bàn giao','⚠ Pass có điều kiện — fix nhỏ','✗ Fail — làm lại'],d.qa_kq)}</div>
+      <div class="fgrp"><label>Danh sách lỗi phát hiện</label><textarea id="qa_loi" placeholder="STT · Mô tả lỗi · Mức độ · Trạng thái xử lý...">${esc(d.qa_loi)}</textarea></div>
+      <div class="fgrp"><label>Ghi chú QA</label><textarea id="qa_gc" placeholder="Lưu ý khi bàn giao...">${esc(d.qa_gc)}</textarea></div>
+    </div>
+  </div>`;
+}
+
+function fTK5(){
+  const d=D();
+  const CK=['Biên bản nghiệm thu có chữ ký KH','Danh mục tài liệu bàn giao','Tài khoản quản trị hệ thống','Bản offline các file báo cáo','Danh sách định nghĩa chỉ số','Bản đối soát số liệu','Video thao tác trên máy tính KH'];
+  return `
+  <div class="fs">${stitle('Thông tin bàn giao',1)}
+    <div class="fg fg2">
+      <div class="fgrp"><label>Ngày demo KH</label><input id="bt_demo" type="date" value="${esc(d.bt_demo)}"/></div>
+      <div class="fgrp"><label>Ngày nghiệm thu</label><input id="bt_nghiemthu" type="date" value="${esc(d.bt_nghiemthu)}"/></div>
+      <div class="fgrp"><label>Người đại diện KH ký</label><input id="bt_kh" value="${esc(d.bt_kh)}" placeholder="Tên · Chức vụ"/></div>
+      <div class="fgrp"><label>Người đại diện Bên A ký</label><input id="bt_bena" value="${esc(d.bt_bena)}" placeholder="PM / Head of Data"/></div>
+    </div>
+  </div>
+  <div class="fs">${stitle('Checklist tài liệu bàn giao (QD-DATA-02)',1)}
+    ${CK.map((item,i)=>`<div class="ck-row">
+      <input type="checkbox" id="bt_ck${i}" ${d['bt_ck'+i]?'checked':''} style="width:16px;height:16px;flex-shrink:0"/>
+      <label for="bt_ck${i}" style="font-size:13px;cursor:pointer">${item}</label>
+    </div>`).join('')}
+  </div>
+  <div class="fs">${stitle('Sau bàn giao — chuyển bảo trì',1)}
+    <div class="fg fg2">
+      <div class="fgrp"><label>DA phụ trách bảo trì</label><input id="bt_da_bt" value="${esc(d.bt_da_bt)}" placeholder="Tên DA"/></div>
+      <div class="fgrp"><label>Ngày bắt đầu bảo trì</label><input id="bt_bd_bt" type="date" value="${esc(d.bt_bd_bt)}"/></div>
+    </div>
+    <div class="fgrp" style="margin-top:10px"><label>Ghi chú bàn giao</label><textarea id="bt_gc" placeholder="Đặc điểm hệ thống, lưu ý vận hành...">${esc(d.bt_gc)}</textarea></div>
+  </div>`;
+}
+
+// ============================================================
+// LUỒNG 3 — WORKLOAD
+// ============================================================
+function fWF1(){
+  const d=D();
+  const tasks=d.wf_tasks||[{ten:'',du_an:'',gio:'',deadline:'',gc:''}];
+  return `
+  <div class="fs">${stitle('Thông tin đăng ký',2)}
+    <div class="fg fg3">
+      <div class="fgrp"><label>Họ tên nhân sự</label><input id="wf_name" value="${esc(d.wf_name)}" placeholder="Tên của bạn"/></div>
+      <div class="fgrp"><label>Level</label>${sel('wf_level',['Fresher','Junior','Middle','Senior 1','Senior 2','Leader 1','Leader 2'],d.wf_level)}</div>
+      <div class="fgrp"><label>Tuần (ngày bắt đầu)</label><input id="wf_tuan" type="date" value="${esc(d.wf_tuan)}"/></div>
+    </div>
+  </div>
+  <div class="fs">${stitle('Danh sách công việc tuần',2)}
+    <div class="tw"><table>
+      <thead><tr><th>Tên task</th><th style="width:120px">Dự án / KH</th><th style="width:70px">Giờ ước tính</th><th style="width:110px">Deadline</th><th style="width:120px">Loại</th><th>Ghi chú</th><th style="width:28px"></th></tr></thead>
+      <tbody id="tb-wftasks">${tasks.map((t,i)=>wfTaskRow(t,i)).join('')}</tbody>
+    </table></div>
+    <button class="tadd tadd-2" onclick="addWFTask()">+ Thêm công việc</button>
+    <div style="margin-top:10px;padding:10px 14px;background:var(--purple-light);border-radius:8px;font-size:13px;color:var(--purple-dark)">
+      Tổng giờ ước tính: <strong id="tong-gio">0 giờ</strong>
+    </div>
+  </div>
+  <div class="fs">${stitle('Phát sinh / ghi chú thêm',2)}
+    <div class="fgrp"><textarea id="wf_gc" placeholder="Có công việc cần support, overload, vắng mặt...">${esc(d.wf_gc)}</textarea></div>
+  </div>`;
+}
+
+function wfTaskRow(t,i){return`<tr>
+  <td><input value="${esc(t.ten)}" placeholder="Tên task..." oninput="calcGio()"/></td>
+  <td><input value="${esc(t.du_an)}" placeholder="KH / Dự án..."/></td>
+  <td><input type="number" min="0" step="0.5" value="${esc(t.gio)||''}" placeholder="h" oninput="calcGio()"/></td>
+  <td><input type="date" value="${esc(t.deadline)}"/></td>
+  <td><select>${['Bảo trì','Triển khai','Nội bộ','Đào tạo','Khác'].map(v=>`<option${t.loai===v?' selected':''}>${v}</option>`).join('')}</select></td>
+  <td><input value="${esc(t.gc)}" placeholder="Ghi chú..."/></td>
+  <td><button class="tdel" onclick="this.closest('tr').remove();calcGio()">×</button></td>
+</tr>`}
+function addWFTask(){document.getElementById('tb-wftasks').insertAdjacentHTML('beforeend',wfTaskRow({},0));calcGio()}
+function calcGio(){
+  let tot=0;
+  document.querySelectorAll('#tb-wftasks tr').forEach(tr=>{
+    const inp=tr.querySelectorAll('input')[2];
+    tot+=parseFloat(inp?.value)||0;
+  });
+  const el=document.getElementById('tong-gio');
+  if(el)el.textContent=tot+' giờ';
+}
+
+function fWF2(){
+  const d=D();
+  return `
+  <div class="fs">${stitle('Thông tin review',2)}
+    <div class="fg fg2">
+      <div class="fgrp"><label>Leader review</label><input id="ldr_name" value="${esc(d.ldr_name)}" placeholder="Tên Leader"/></div>
+      <div class="fgrp"><label>Ngày review</label><input id="ldr_ngay" type="date" value="${esc(d.ldr_ngay)}"/></div>
+    </div>
+  </div>
+  <div class="fs">${stitle('Đánh giá workload team',2)}
+    <div class="fg">
+      <div class="fgrp"><label>Tổng số task tuần này (cả team)</label><input id="ldr_total" type="number" value="${esc(d.ldr_total)}" placeholder="Tổng số task"/></div>
+      <div class="fgrp"><label>Nhân sự overload (nếu có)</label><input id="ldr_overload" value="${esc(d.ldr_overload)}" placeholder="Tên · Số giờ vượt..."/></div>
+      <div class="fgrp"><label>Nhân sự underload (nếu có)</label><input id="ldr_under" value="${esc(d.ldr_under)}" placeholder="Tên · Có thể nhận thêm task..."/></div>
+    </div>
+  </div>
+  <div class="fs">${stitle('Điều chỉnh phân công',2)}
+    <div class="fgrp"><label>Nội dung điều chỉnh</label>
+      <textarea id="ldr_dieuchi" placeholder="VD: Chuyển task X từ A sang B vì A đang overload...">${esc(d.ldr_dieuchi)}</textarea></div>
+    <div class="fg fg2" style="margin-top:10px">
+      <div class="fgrp"><label>Kết quả review</label>${sel('ldr_kq',['','✓ Cân bằng — xác nhận kế hoạch','⚠ Có điều chỉnh — đã phân bổ lại','✗ Overload nghiêm trọng — escalate'],d.ldr_kq)}</div>
+      <div class="fgrp"><label>Ghi chú cho team</label><input id="ldr_gc" value="${esc(d.ldr_gc)}" placeholder="Lưu ý đặc biệt tuần này..."/></div>
+    </div>
+  </div>`;
+}
+
+function fWF3(){
+  const d=D();
+  const changes=d.changes||[{ngay:'',nguoi:'',task_cu:'',task_moi:'',lydo:'',trang_thai:'Chờ duyệt'}];
+  return `
+  <div class="fs">${stitle('Đăng ký điều chỉnh trong tuần',2)}
+    <div class="fg fg2">
+      <div class="fgrp"><label>Tuần áp dụng</label><input id="adj_tuan" value="${esc(d.adj_tuan)}" placeholder="Tuần X / T..."/></div>
+      <div class="fgrp"><label>Leader xác nhận</label><input id="adj_lead" value="${esc(d.adj_lead)}" placeholder="Tên Leader"/></div>
+    </div>
+  </div>
+  <div class="fs">${stitle('Bảng điều chỉnh phát sinh',2)}
+    <div class="tw"><table>
+      <thead><tr><th style="width:100px">Ngày</th><th style="width:100px">Nhân sự</th><th>Task cũ / bị ảnh hưởng</th><th>Task mới / thay thế</th><th>Lý do điều chỉnh</th><th style="width:120px">Trạng thái</th><th style="width:28px"></th></tr></thead>
+      <tbody id="tb-changes">${changes.map((c,i)=>changeRow(c,i)).join('')}</tbody>
+    </table></div>
+    <button class="tadd tadd-2" onclick="addChangeRow()">+ Thêm điều chỉnh</button>
+  </div>
+  <div class="fs">${stitle('Cập nhật điểm đào tạo',2)}
+    <div class="fg fg3">
+      <div class="fgrp"><label>Số buổi đào tạo tháng này</label><input id="dt_buoi" type="number" min="0" value="${esc(d.dt_buoi)}" placeholder="0"/></div>
+      <div class="fgrp"><label>Tổng giờ đào tạo quý (h)</label><input id="dt_gio" type="number" min="0" step="0.5" value="${esc(d.dt_gio)}" placeholder="0"/></div>
+      <div class="fgrp"><label>Điểm đào tạo ước tính</label>
+        <select id="dt_diem">${['1','2','3','4','5'].map(v=>`<option${d.dt_diem===v?' selected':''}>${v}</option>`).join('')}</select>
+      </div>
+    </div>
+    <div class="fgrp" style="margin-top:10px"><label>Nội dung đào tạo đã tham gia</label>
+      <textarea id="dt_nd" placeholder="Tên khóa học / buổi đào tạo, chủ đề...">${esc(d.dt_nd)}</textarea></div>
+  </div>`;
+}
+
+function changeRow(c,i){return`<tr>
+  <td><input type="date" value="${esc(c.ngay)}"/></td>
+  <td><input value="${esc(c.nguoi)}" placeholder="Tên..."/></td>
+  <td><input value="${esc(c.task_cu)}" placeholder="Task bị ảnh hưởng..."/></td>
+  <td><input value="${esc(c.task_moi)}" placeholder="Task thay thế / reschedule..."/></td>
+  <td><input value="${esc(c.lydo)}" placeholder="Lý do phát sinh..."/></td>
+  <td><select>${['Chờ duyệt','Leader đã duyệt','Escalate'].map(v=>`<option${c.trang_thai===v?' selected':''}>${v}</option>`).join('')}</select></td>
+  <td><button class="tdel" onclick="this.closest('tr').remove()">×</button></td>
+</tr>`}
+function addChangeRow(){document.getElementById('tb-changes').insertAdjacentHTML('beforeend',changeRow({trang_thai:'Chờ duyệt'},0))}
+
+// ============================================================
+// SAVE FORM
+// ============================================================
+function saveCurrentForm(){
+  const d={};
+  document.querySelectorAll('#sc input, #sc select, #sc textarea').forEach(el=>{
+    if(el.id) d[el.id]=el.type==='checkbox'?el.checked:el.value;
+  });
+  // Radio (checklist)
+  document.querySelectorAll('#sc [type="radio"]').forEach(r=>{
+    if(r.closest('.cp')) d[r.name]='p';
+    else if(r.closest('.cf')) d[r.name]='f';
+    else if(r.closest('.cn')) d[r.name]='n';
+  });
+  // Meeting table
+  const mt=document.getElementById('tb-meeting');
+  if(mt) d.meetings=Array.from(mt.rows).map(tr=>{const i=tr.querySelectorAll('input,select,textarea');return{ngay:i[0]?.value||'',hinhthuc:i[1]?.value||'',thamgia:i[2]?.value||'',record:i[3]?.checked||false,recap:i[4]?.value||''};});
+  // Baogia
+  const bg=document.getElementById('tb-baogia');
+  if(bg) d.baogia=Array.from(bg.rows).map(tr=>{const i=tr.querySelectorAll('input');return{hangmuc:i[0]?.value||'',mota:i[1]?.value||'',sl:i[2]?.value||1,dongia:i[3]?.value||''};});
+  // Dots
+  const dots=document.querySelectorAll('.dot-dk');
+  if(dots.length) d.dots=Array.from(document.querySelectorAll('#tb-dots tr')).map(tr=>{const i=tr.querySelectorAll('input');return{dkien:i[0]?.value||'',tl:i[1]?.value||''};});
+  // Tasks
+  const tt=document.getElementById('tb-tasks');
+  if(tt) d.tasks=Array.from(tt.rows).map(tr=>{const i=tr.querySelectorAll('input,select');return{ten:i[0]?.value||'',assignee:i[1]?.value||'',deadline:i[2]?.value||'',trang_thai:i[3]?.value||''};});
+  // WF Tasks
+  const wft=document.getElementById('tb-wftasks');
+  if(wft) d.wf_tasks=Array.from(wft.rows).map(tr=>{const i=tr.querySelectorAll('input,select');return{ten:i[0]?.value||'',du_an:i[1]?.value||'',gio:i[2]?.value||'',deadline:i[3]?.value||'',loai:i[4]?.value||'',gc:i[5]?.value||''};});
+  // Changes
+  const ch=document.getElementById('tb-changes');
+  if(ch) d.changes=Array.from(ch.rows).map(tr=>{const i=tr.querySelectorAll('input,select');return{ngay:i[0]?.value||'',nguoi:i[1]?.value||'',task_cu:i[2]?.value||'',task_moi:i[3]?.value||'',lydo:i[4]?.value||'',trang_thai:i[5]?.value||''};});
+
+  setD(d);
+}
+
+
+// ============================================================
+// LUỒNG 4 — QUẢN LÝ CÔNG CỤ
+// ============================================================
+function fCC1(){
+  const d=D();
+  // Auto-pull from SE state
+  const se0=state['0_0']||{}, se1=state['0_1']||{}, se4=state['0_4']||{}, se6=state['0_5']||{};
+  const kh=d.cc_kh||se0.kh_name||'';
+  const hd=d.cc_hd||se6.hd_so||'';
+  const dv=d.cc_dv||se1.loai_dv||'';
+  const tool_default=d.cc_tool||se1.da_tool||'';
+
+  const tools=d.tools||[
+    {ten:'Power BI Pro',ncc:'Microsoft',dongia:'',sl:'',donvi:'license/tháng',link:'https://powerbi.microsoft.com',lydo:'Visualize báo cáo cho KH',ngay_can:''},
+    {ten:'Google Workspace',ncc:'Google',dongia:'',sl:'',donvi:'tài khoản/tháng',link:'https://workspace.google.com',lydo:'GSheet, Drive, Meet cho dự án',ngay_can:''},
+    {ten:'BigQuery',ncc:'Google Cloud',dongia:'',sl:'',donvi:'GB/tháng',link:'https://cloud.google.com/bigquery',lydo:'Data warehouse cho pipeline',ngay_can:''},
+  ];
+
+  return `
+  <div class="fs" style="background:var(--orange-light);border-radius:8px;padding:14px 16px;margin-bottom:18px">
+    <div style="font-size:13px;color:var(--orange-dark);font-weight:600">⚡ Phiếu này được tạo tự động sau khi hoàn thành Luồng SE</div>
+    <div style="font-size:12px;color:var(--orange-dark);margin-top:4px">Thông tin KH, HĐ đã được điền sẵn từ Luồng 1. Kiểm tra và bổ sung chi tiết công cụ cần mua.</div>
+  </div>
+
+  <div class="fs">${stitle('Thông tin phiếu đề xuất',3)}
+    <div class="fg fg3">
+      <div class="fgrp"><label>Số phiếu đề xuất</label><input id="cc_so" value="${esc(d.cc_so)}" placeholder="PD-2025-001"/></div>
+      <div class="fgrp"><label>Ngày lập phiếu</label><input id="cc_ngay" type="date" value="${esc(d.cc_ngay)}"/></div>
+      <div class="fgrp"><label>Người lập phiếu</label><input id="cc_nguoi_lap" value="${esc(d.cc_nguoi_lap)}" placeholder="SE / PM phụ trách"/></div>
+    </div>
+  </div>
+
+  <div class="fs">${stitle('Thông tin dự án liên quan',3)}
+    <div class="fg fg3">
+      <div class="fgrp"><label>Khách hàng</label><input id="cc_kh" value="${esc(kh)}" placeholder="Tự lấy từ SE-1"/></div>
+      <div class="fgrp"><label>Số hợp đồng</label><input id="cc_hd" value="${esc(hd)}" placeholder="Tự lấy từ SE-6"/></div>
+      <div class="fgrp"><label>Loại dịch vụ</label><input id="cc_dv" value="${esc(dv)}" placeholder="Tự lấy từ SE-2"/></div>
+    </div>
+  </div>
+
+  <div class="fs">${stitle('Danh sách công cụ đề xuất mua',3)}
+    <div class="tw"><table>
+      <thead><tr>
+        <th>Tên công cụ</th>
+        <th style="width:120px">Nhà cung cấp</th>
+        <th style="width:60px">SL</th>
+        <th style="width:90px">Đơn vị</th>
+        <th style="width:110px">Đơn giá (VNĐ)</th>
+        <th style="width:110px">Thành tiền</th>
+        <th style="width:100px">Ngày cần</th>
+        <th>Lý do mua</th>
+        <th>Link mua</th>
+        <th style="width:28px"></th>
+      </tr></thead>
+      <tbody id="tb-tools">${tools.map((t,i)=>toolRow(t,i)).join('')}</tbody>
+      <tfoot><tr style="background:var(--g100)">
+        <td colspan="5" style="text-align:right;font-weight:600;padding:8px 10px">Tổng chi phí công cụ:</td>
+        <td class="num-right" id="tong-tool" style="padding:8px 10px;font-size:14px">0 VNĐ</td>
+        <td colspan="4"></td>
+      </tr></tfoot>
+    </table></div>
+    <button class="tadd tadd-3" onclick="addToolRow()">+ Thêm công cụ khác</button>
+  </div>
+
+  <div class="fs">${stitle('Ghi chú & yêu cầu đặc biệt',3)}
+    <div class="fgrp"><textarea id="cc_gc" placeholder="Lưu ý về license, điều kiện kích hoạt, tài khoản admin...">${esc(d.cc_gc)}</textarea></div>
+  </div>`;
+}
+
+function toolRow(t,i){return`<tr>
+  <td><input value="${esc(t.ten)}" placeholder="PowerBI Pro / BigQuery..." oninput="calcTool()"/></td>
+  <td><input value="${esc(t.ncc)}" placeholder="Microsoft..."/></td>
+  <td><input type="number" min="1" value="${esc(t.sl)||1}" oninput="calcTool()" style="text-align:center"/></td>
+  <td><input value="${esc(t.donvi)||'license/tháng'}"/></td>
+  <td><input type="number" min="0" value="${esc(t.dongia)}" placeholder="0" oninput="calcTool()" style="text-align:right"/></td>
+  <td class="num-right tool-tt" style="color:var(--orange);font-weight:600">0</td>
+  <td><input type="date" value="${esc(t.ngay_can)}"/></td>
+  <td><input value="${esc(t.lydo)}" placeholder="Lý do..."/></td>
+  <td><input value="${esc(t.link)}" placeholder="https://..."/></td>
+  <td><button class="tdel" onclick="this.closest('tr').remove();calcTool()">×</button></td>
+</tr>`}
+
+let toolIdx=3;
+function addToolRow(){document.getElementById('tb-tools').insertAdjacentHTML('beforeend',toolRow({sl:1,donvi:'license/tháng'},toolIdx++));calcTool()}
+
+function calcTool(){
+  let tot=0;
+  document.querySelectorAll('#tb-tools tr').forEach(tr=>{
+    const ins=tr.querySelectorAll('input');
+    const sl=parseFloat(ins[2]?.value)||0, dg=parseFloat(ins[4]?.value)||0, tt=sl*dg;
+    tot+=tt;
+    const ttEl=tr.querySelector('.tool-tt');
+    if(ttEl)ttEl.textContent=fmtNum(tt)+' ₫';
+  });
+  const el=document.getElementById('tong-tool');
+  if(el)el.textContent=fmtNum(tot)+' VNĐ';
+}
+
+function fCC2(){
+  const d=D(), d1=state['3_0']||{};
+  return `
+  <div class="fs">${stitle('Thông tin duyệt',3)}
+    <div class="fg fg2">
+      <div class="fgrp"><label>Số phiếu đề xuất</label><input id="cc2_so" value="${esc(d.cc2_so||d1.cc_so)}" placeholder="Tự lấy từ CC-1"/></div>
+      <div class="fgrp"><label>Ngày duyệt</label><input id="cc2_ngay" type="date" value="${esc(d.cc2_ngay)}"/></div>
+    </div>
+  </div>
+
+  <div class="fs">${stitle('Duyệt cấp 1 — Head of Data / Deputy Manager',3)}
+    <div class="fg fg2">
+      <div class="fgrp"><label>Người duyệt cấp 1</label><input id="cc2_d1_nguoi" value="${esc(d.cc2_d1_nguoi)}" placeholder="Head of Data / Deputy Manager"/></div>
+      <div class="fgrp"><label>Ngày duyệt cấp 1</label><input id="cc2_d1_ngay" type="date" value="${esc(d.cc2_d1_ngay)}"/></div>
+      <div class="fgrp"><label>Kết quả cấp 1</label>${sel('cc2_d1_kq',['','✓ Duyệt — chuyển Director','⚠ Duyệt có điều kiện','✗ Không duyệt — trả lại'],d.cc2_d1_kq)}</div>
+      <div class="fgrp"><label>Ghi chú cấp 1</label><input id="cc2_d1_gc" value="${esc(d.cc2_d1_gc)}" placeholder="Yêu cầu chỉnh sửa (nếu có)..."/></div>
+    </div>
+  </div>
+
+  <div class="fs">${stitle('Duyệt cấp 2 — Director / CEO',3)}
+    <div class="fg fg2">
+      <div class="fgrp"><label>Người duyệt cấp 2</label><input id="cc2_d2_nguoi" value="${esc(d.cc2_d2_nguoi)}" placeholder="Director / CEO"/></div>
+      <div class="fgrp"><label>Ngày duyệt cấp 2</label><input id="cc2_d2_ngay" type="date" value="${esc(d.cc2_d2_ngay)}"/></div>
+      <div class="fgrp"><label>Kết quả cấp 2</label>${sel('cc2_d2_kq',['','✓ Phê duyệt chính thức','⚠ Duyệt một phần','✗ Không duyệt'],d.cc2_d2_kq)}</div>
+      <div class="fgrp"><label>Ngân sách được duyệt (VNĐ)</label><input id="cc2_ns" type="number" value="${esc(d.cc2_ns)}" placeholder="0"/></div>
+    </div>
+    <div class="fgrp" style="margin-top:10px"><label>Ghi chú phê duyệt</label>
+      <textarea id="cc2_gc" placeholder="Điều kiện đặc biệt, giới hạn chi tiêu...">${esc(d.cc2_gc)}</textarea></div>
+  </div>`;
+}
+
+function fCC3(){
+  const d=D(), d1=state['3_0']||{};
+  const tools=d.act_tools||[{ten:'',trang_thai:'Chưa mua',ngay_mua:'',nguoi_kh:'',tk_admin:'',ghi_chu:''}];
+  return `
+  <div class="fs">${stitle('Thực hiện mua & kích hoạt',3)}
+    <div class="fg fg2">
+      <div class="fgrp"><label>Người thực hiện mua</label><input id="cc3_nguoi" value="${esc(d.cc3_nguoi)}" placeholder="Admin / IT / PM"/></div>
+      <div class="fgrp"><label>Ngày thực hiện</label><input id="cc3_ngay" type="date" value="${esc(d.cc3_ngay)}"/></div>
+      <div class="fgrp"><label>Phương thức thanh toán</label>${sel('cc3_httt',['Thẻ công ty','Chuyển khoản','Hóa đơn sau','Khác'],d.cc3_httt)}</div>
+      <div class="fgrp"><label>Tổng chi phí thực tế (VNĐ)</label><input id="cc3_thucte" type="number" value="${esc(d.cc3_thucte)}" placeholder="0"/></div>
+    </div>
+  </div>
+
+  <div class="fs">${stitle('Trạng thái từng công cụ',3)}
+    <div class="tw"><table>
+      <thead><tr>
+        <th>Tên công cụ</th>
+        <th style="width:130px">Trạng thái</th>
+        <th style="width:110px">Ngày mua/kích hoạt</th>
+        <th>Người được cấp quyền</th>
+        <th>Tài khoản admin</th>
+        <th>Ghi chú</th>
+        <th style="width:28px"></th>
+      </tr></thead>
+      <tbody id="tb-act-tools">${tools.map((t,i)=>actToolRow(t,i)).join('')}</tbody>
+    </table></div>
+    <button class="tadd tadd-3" onclick="addActToolRow()">+ Thêm công cụ</button>
+  </div>
+
+  <div class="fs">${stitle('Phiếu bàn giao công cụ (in được)',3)}
+    <div class="hd-box">
+      <div style="text-align:center;font-weight:700;font-size:15px;margin-bottom:14px">PHIẾU BÀN GIAO CÔNG CỤ</div>
+      <p><strong>Dự án / KH:</strong> <span class="hd-fill" contenteditable>${esc(d1.cc_kh||'...')}</span></p>
+      <p><strong>Số hợp đồng:</strong> <span class="hd-fill" contenteditable>${esc(d1.cc_hd||'...')}</span></p>
+      <p><strong>Ngày bàn giao:</strong> <span class="hd-fill" contenteditable>${esc(d.cc3_ngay||'...')}</span></p>
+      <br/>
+      <p><strong>Các công cụ đã kích hoạt:</strong></p>
+      <div id="cc3-tool-preview" style="margin:8px 0 0 16px;font-size:13px;color:var(--g700)">
+        (Điền thông tin bảng trên để tự động cập nhật)
+      </div>
+      <br/>
+      <p><strong>Tổng chi phí:</strong> <span class="hd-fill" contenteditable>${esc(fmtNum(parseFloat(d.cc3_thucte)||0))} VNĐ</span></p>
+      <br/>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:32px;margin-top:20px;text-align:center;font-size:13px">
+        <div><div style="font-weight:600">NGƯỜI BÀN GIAO</div><br/><br/><br/><div>.................................</div></div>
+        <div><div style="font-weight:600">NGƯỜI NHẬN</div><br/><br/><br/><div>.................................</div></div>
+      </div>
+    </div>
+    <p class="hint">💡 Click ô màu xanh để chỉnh · Dùng Ctrl+P / ⌘+P để in phiếu bàn giao</p>
+  </div>`;
+}
+
+function actToolRow(t,i){return`<tr>
+  <td><input value="${esc(t.ten)}" placeholder="Power BI Pro..." oninput="updateToolPreview()"/></td>
+  <td><select onchange="updateToolPreview()">${['Chưa mua','Đã mua — chờ kích hoạt','Đã kích hoạt','Lỗi — cần xử lý'].map(v=>`<option${t.trang_thai===v?' selected':''}>${v}</option>`).join('')}</select></td>
+  <td><input type="date" value="${esc(t.ngay_mua)}"/></td>
+  <td><input value="${esc(t.nguoi_kh)}" placeholder="Tên người dùng..."/></td>
+  <td><input value="${esc(t.tk_admin)}" placeholder="admin@company.com"/></td>
+  <td><input value="${esc(t.ghi_chu)}" placeholder="License key, lưu ý..."/></td>
+  <td><button class="tdel" onclick="this.closest('tr').remove();updateToolPreview()">×</button></td>
+</tr>`}
+
+function addActToolRow(){document.getElementById('tb-act-tools').insertAdjacentHTML('beforeend',actToolRow({trang_thai:'Chưa mua'},0));updateToolPreview()}
+
+function updateToolPreview(){
+  const rows=document.querySelectorAll('#tb-act-tools tr');
+  const preview=document.getElementById('cc3-tool-preview');
+  if(!preview)return;
+  const items=Array.from(rows).map((tr,i)=>{
+    const ins=tr.querySelectorAll('input,select');
+    const ten=ins[0]?.value||'?', tt=ins[1]?.value||'', ngay=ins[2]?.value||'';
+    return `<div style="padding:3px 0">• <strong>${ten}</strong> — ${tt}${ngay?' ('+ngay+')':''}</div>`;
+  }).join('');
+  preview.innerHTML=items||'(Chưa có công cụ nào)';
+}
+
+
+// ============================================================
+// TỔNG QUAN
+// ============================================================
+function renderOverview(){
+  document.getElementById('hdr-wrap').innerHTML=`
+    <div class="hdr" style="background:linear-gradient(135deg,#1a1a2e,#16213e)">
+      <div class="hdr-badge">QD-DATA-02 · External Data Analyst</div>
+      <h1>Tổng quan quy trình vận hành</h1>
+      <p>5 luồng · 23 bước · Sơ đồ liên kết & lưu đồ từng luồng</p>
+    </div>`;
+  document.getElementById('step-nav').innerHTML='';
+  document.getElementById('sc').innerHTML=`
+    <div style="padding:20px 24px">
+
+      <div class="stitle" style="color:var(--g700);border-color:var(--g200);margin-bottom:14px;font-size:12px">SƠ ĐỒ TỔNG THỂ — 5 LUỒNG VẬN HÀNH</div>
+      <div style="overflow-x:auto;margin-bottom:28px">
+        <svg width="100%" viewBox="0 0 680 470" role="img" style="min-width:600px">
+          <title>Sơ đồ tổng thể 5 luồng vận hành External Data Analyst</title>
+          <desc>Luồng 1 Solution Engineer bàn giao sang Luồng 2 Triển khai và Luồng 4 Quản lý công cụ; Luồng 2 bàn giao sang Luồng 5 Bảo hành; Luồng 3 Đăng ký workload chạy song song hàng tuần.</desc>
+          <defs>
+            <marker id="ov-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </marker>
+          </defs>
+
+          <!-- CONNECTORS -->
+          <path d="M290 84 L235 148" fill="none" stroke="var(--teal)" stroke-width="1.5" stroke-dasharray="5 3" marker-end="url(#ov-a)"/>
+          <path d="M390 84 L445 148" fill="none" stroke="var(--orange)" stroke-width="1.5" stroke-dasharray="5 3" marker-end="url(#ov-a)"/>
+          <path d="M235 212 L235 276" fill="none" stroke="var(--rose)" stroke-width="1.5" stroke-dasharray="5 3" marker-end="url(#ov-a)"/>
+          <rect x="176" y="106" width="118" height="16" rx="8" fill="var(--teal-xl)"/>
+          <text x="235" y="114" text-anchor="middle" dominant-baseline="central" style="fill:var(--teal-dark);font-size:10px;font-weight:600">Bàn giao (SE-7)</text>
+          <rect x="392" y="106" width="118" height="16" rx="8" fill="var(--orange-xl)"/>
+          <text x="451" y="114" text-anchor="middle" dominant-baseline="central" style="fill:var(--orange-dark);font-size:10px;font-weight:600">Tự động (sau SE-7)</text>
+          <rect x="176" y="234" width="118" height="16" rx="8" fill="var(--rose-xl,#FDF3F8)"/>
+          <text x="235" y="242" text-anchor="middle" dominant-baseline="central" style="fill:var(--rose-dark);font-size:10px;font-weight:600">Sau nghiệm thu (TK-5)</text>
+
+          <!-- LUỒNG 1 — SE -->
+          <g onclick="switchFlow(0)" style="cursor:pointer">
+            <rect x="245" y="20" width="190" height="64" rx="10" fill="var(--blue-xl)" stroke="var(--blue)" stroke-width="0.5"/>
+            <text x="340" y="42" text-anchor="middle" dominant-baseline="central" style="fill:var(--blue-dark);font-size:14px;font-weight:600">Luồng 1 — Solution Engineer</text>
+            <text x="340" y="64" text-anchor="middle" dominant-baseline="central" style="fill:var(--blue);font-size:12px">SE-1 → SE-7 · chốt hợp đồng</text>
+          </g>
+
+          <!-- LUỒNG 2 — TRIỂN KHAI -->
+          <g onclick="switchFlow(1)" style="cursor:pointer">
+            <rect x="140" y="148" width="190" height="64" rx="10" fill="var(--teal-xl)" stroke="var(--teal)" stroke-width="0.5"/>
+            <text x="235" y="170" text-anchor="middle" dominant-baseline="central" style="fill:var(--teal-dark);font-size:14px;font-weight:600">Luồng 2 — Triển khai</text>
+            <text x="235" y="192" text-anchor="middle" dominant-baseline="central" style="fill:var(--teal);font-size:12px">TK-1 → TK-5 · Wework</text>
+          </g>
+
+          <!-- LUỒNG 4 — CÔNG CỤ -->
+          <g onclick="switchFlow(3)" style="cursor:pointer">
+            <rect x="350" y="148" width="190" height="64" rx="10" fill="var(--orange-xl)" stroke="var(--orange)" stroke-width="0.5"/>
+            <text x="445" y="170" text-anchor="middle" dominant-baseline="central" style="fill:var(--orange-dark);font-size:14px;font-weight:600">Luồng 4 — Quản lý công cụ</text>
+            <text x="445" y="192" text-anchor="middle" dominant-baseline="central" style="fill:var(--orange);font-size:12px">CC-1 → CC-3 · mua công cụ</text>
+          </g>
+
+          <!-- LUỒNG 5 — BẢO HÀNH -->
+          <g onclick="switchFlow(4)" style="cursor:pointer">
+            <rect x="140" y="276" width="190" height="64" rx="10" fill="var(--rose-xl,#FDF3F8)" stroke="var(--rose)" stroke-width="0.5"/>
+            <text x="235" y="298" text-anchor="middle" dominant-baseline="central" style="fill:var(--rose-dark);font-size:14px;font-weight:600">Luồng 5 — Bảo hành</text>
+            <text x="235" y="320" text-anchor="middle" dominant-baseline="central" style="fill:var(--rose);font-size:12px">BH-1 → BH-5 · bảo trì</text>
+          </g>
+
+          <!-- LUỒNG 3 — WORKLOAD (song song) -->
+          <g onclick="switchFlow(2)" style="cursor:pointer">
+            <rect x="350" y="276" width="190" height="64" rx="10" fill="var(--purple-xl)" stroke="var(--purple)" stroke-width="0.5" stroke-dasharray="4 3"/>
+            <text x="445" y="298" text-anchor="middle" dominant-baseline="central" style="fill:var(--purple-dark);font-size:14px;font-weight:600">Luồng 3 — Workload</text>
+            <text x="445" y="320" text-anchor="middle" dominant-baseline="central" style="fill:var(--purple);font-size:12px">↻ song song · hàng tuần</text>
+          </g>
+
+          <!-- LEGEND -->
+          <g transform="translate(60,388)">
+            <rect x="0" y="0" width="12" height="12" rx="2" fill="var(--blue)"/>
+            <text x="18" y="6" dominant-baseline="central" style="fill:var(--g700);font-size:11px">L1 SE</text>
+            <rect x="90" y="0" width="12" height="12" rx="2" fill="var(--teal)"/>
+            <text x="108" y="6" dominant-baseline="central" style="fill:var(--g700);font-size:11px">L2 Triển khai</text>
+            <rect x="222" y="0" width="12" height="12" rx="2" fill="var(--purple)"/>
+            <text x="240" y="6" dominant-baseline="central" style="fill:var(--g700);font-size:11px">L3 Workload</text>
+            <rect x="352" y="0" width="12" height="12" rx="2" fill="var(--orange)"/>
+            <text x="370" y="6" dominant-baseline="central" style="fill:var(--g700);font-size:11px">L4 Công cụ</text>
+            <rect x="470" y="0" width="12" height="12" rx="2" fill="var(--rose)"/>
+            <text x="488" y="6" dominant-baseline="central" style="fill:var(--g700);font-size:11px">L5 Bảo hành</text>
+          </g>
+
+          <!-- Click hint -->
+          <text x="340" y="424" text-anchor="middle" style="fill:var(--g400);font-size:11px">Nhấn vào bất kỳ luồng để mở form điền</text>
+        </svg>
+      </div>
+
+      <!-- FLOWCHARTS TUNG LUONG -->
+      <div class="stitle" style="color:var(--g700);border-color:var(--g200);margin-bottom:14px;font-size:12px;margin-top:4px">LƯU ĐỒ CHI TIẾT TỪNG LUỒNG</div>
+      <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap">
+        ${['Luồng 1 — SE','Luồng 2 — Triển khai','Luồng 3 — Workload','Luồng 4 — Công cụ','Luồng 5 — Bảo hành'].map((l,i)=>{
+          const colors=['#185FA5','#1A7A5E','#7B2FA0','#C25B10','#8B2252'];
+          return `<button onclick="showFlowChart(${i})" id="fct-${i}"
+            style="padding:6px 14px;border-radius:20px;border:1px solid ${i===0?colors[i]:'var(--g300)'};font-size:12px;font-weight:500;cursor:pointer;font-family:inherit;background:${i===0?colors[i]:'var(--w)'};color:${i===0?'#fff':'var(--g500)'};transition:all .15s">${l}</button>`;
+        }).join('')}
+      </div>
+      <div id="flow-chart-display" style="overflow-x:auto;background:var(--g50);border:1px solid var(--g200);border-radius:10px;padding:16px;min-height:200px"></div>
+    </div>`;
+  showFlowChart(0);
+}
+
+function renderGantt(){
+  const s0=state['1_0']||{};
+  const projStart = s0.tk1_bd ? new Date(s0.tk1_bd) : null;
+  const tasks=[
+    {name:'TK-1 Chuẩn bị dự án',owner:(s0.tk1_pm||'PM'),start:0,dur:2,color:'#1A7A5E',phase:'Khởi động',done:(state['1_0']||{}).done},
+    {name:'TK-2 Nhà kho — Pipeline',owner:(s0.tk1_de||'DE'),start:2,dur:7,color:'#185FA5',phase:'Xây dựng',done:(state['1_1']||{}).done},
+    {name:'TK-3 Xây dựng báo cáo',owner:(s0.tk1_da||'DA'),start:6,dur:10,color:'#7B2FA0',phase:'Xây dựng',done:(state['1_2']||{}).done},
+    {name:'TK-4 Kiểm thử QA',owner:'DA+QA',start:16,dur:3,color:'#C25B10',phase:'Kiểm thử',done:(state['1_3']||{}).done},
+    {name:'TK-5 Bàn giao & nghiệm thu',owner:'PM+DA',start:19,dur:2,color:'#3B6D11',phase:'Bàn giao',done:(state['1_4']||{}).done},
+    {name:'Bảo hành (tháng 1)',owner:(s0.tk1_da||'DA'),start:21,dur:4,color:'#6B7280',phase:'Bảo hành',done:false},
+  ];
+  const totalDays=26, cellW=24, leftW=200, ownerW=70, rowH=38, headerH=52;
+  const W=leftW+ownerW+totalDays*cellW+16;
+  const H=headerH+tasks.length*rowH+40;
+
+  // Week markers
+  const weeks=Math.ceil(totalDays/7);
+  let weekHeader='', dayHeader='', gridLines='';
+  for(let d=0;d<totalDays;d++){
+    const x=leftW+ownerW+d*cellW;
+    const isMonday=d%7===0;
+    if(isMonday){
+      weekHeader+=`<rect x="${x}" y="0" width="${7*cellW}" height="24" rx="0" fill="${Math.floor(d/7)%2===0?'#E1F5EE':'#F0FAF6'}" stroke="#D1D5DB" stroke-width="0.5"/>
+        <text x="${x+7*cellW/2}" y="14" text-anchor="middle" dominant-baseline="central" font-size="9" font-weight="600" fill="#1A7A5E" font-family="Be Vietnam Pro,sans-serif">Tuần ${Math.floor(d/7)+1}</text>`;
+    }
+    dayHeader+=`<rect x="${x}" y="24" width="${cellW}" height="28" fill="${d%2===0?'#F9FAFB':'#fff'}" stroke="#E5E7EB" stroke-width="0.5"/>
+      <text x="${x+cellW/2}" y="38" text-anchor="middle" dominant-baseline="central" font-size="8.5" fill="#9CA3AF" font-family="Be Vietnam Pro,sans-serif">N${d+1}</text>`;
+    gridLines+=`<line x1="${x}" y1="${headerH}" x2="${x}" y2="${H-40}" stroke="${isMonday?'#D1D5DB':'#F3F4F6'}" stroke-width="${isMonday?1:0.5}"/>`;
+  }
+  gridLines+=`<line x1="${leftW+ownerW+totalDays*cellW}" y1="${headerH}" x2="${leftW+ownerW+totalDays*cellW}" y2="${H-40}" stroke="#D1D5DB" stroke-width="1"/>`;
+
+  // Rows
+  let rows='', bars='', labels='';
+  tasks.forEach((t,i)=>{
+    const y=headerH+i*rowH;
+    const bg=i%2===0?'#F9FAFB':'#fff';
+    rows+=`<rect x="0" y="${y}" width="${W}" height="${rowH}" fill="${bg}" stroke="#E5E7EB" stroke-width="0.5"/>
+      <text x="12" y="${y+rowH/2}" dominant-baseline="central" font-size="11" font-weight="500" fill="#374151" font-family="Be Vietnam Pro,sans-serif">${t.name}</text>
+      <text x="${leftW+ownerW/2}" y="${y+rowH/2}" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#6B7280" font-family="Be Vietnam Pro,sans-serif">${t.owner}</text>`;
+    // Phase badge
+    rows+=`<rect x="${leftW-2}" y="${y+8}" width="1" height="${rowH-16}" fill="${t.color}"/>`;
+    // Bar
+    const bx=leftW+ownerW+t.start*cellW+2;
+    const bw=t.dur*cellW-4;
+    const by=y+8, bh=rowH-16;
+    const doneColor = t.done ? '#3B6D11' : t.color;
+    const doneOpacity = t.done ? 1 : 0.85;
+    bars+=`<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="4" fill="${doneColor}" opacity="${doneOpacity}"/>`;
+    if(t.done) bars+=`<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="4" fill="url(#done-stripe)" opacity="0.15"/>`;
+    if(bw>30) bars+=`<text x="${bx+bw/2}" y="${by+bh/2}" text-anchor="middle" dominant-baseline="central" font-size="9" font-weight="600" fill="#fff" font-family="Be Vietnam Pro,sans-serif">${t.done?'✓ ':' '}${t.dur}N</text>`;
+    // Dependency arrow (previous -> current)
+    if(i>0){
+      const prevT=tasks[i-1];
+      const ax=leftW+ownerW+prevT.start*cellW+prevT.dur*cellW-2;
+      const ay=headerH+(i-1)*rowH+rowH/2;
+      const bxEnd=leftW+ownerW+t.start*cellW+2;
+      const byEnd=headerH+i*rowH+rowH/2;
+      if(ax<=bxEnd){
+        bars+=`<path d="M${ax} ${ay} L${ax+4} ${ay} L${ax+4} ${byEnd} L${bxEnd} ${byEnd}" fill="none" stroke="${t.color}" stroke-width="1" stroke-dasharray="3 2" opacity="0.6" marker-end="url(#ov-ar)"/>`;
+      }
+    }
+  });
+
+  // Today line (visual demo at day 9)
+  const todayX=leftW+ownerW+8*cellW;
+  const todayLine=`<line x1="${todayX}" y1="${headerH}" x2="${todayX}" y2="${H-40}" stroke="#EF4444" stroke-width="1.5" stroke-dasharray="5 3"/>
+    <rect x="${todayX-14}" y="${headerH-1}" width="28" height="14" rx="3" fill="#EF4444"/>
+    <text x="${todayX}" y="${headerH+6}" text-anchor="middle" dominant-baseline="central" font-size="8" fill="#fff" font-family="Be Vietnam Pro,sans-serif" font-weight="600">Hôm nay</text>`;
+
+  // Phase legend
+  const phases=[{label:'Khởi động',c:'#1A7A5E'},{label:'Xây dựng',c:'#185FA5'},{label:'Kiểm thử',c:'#C25B10'},{label:'Bàn giao',c:'#3B6D11'},{label:'Bảo hành',c:'#6B7280'}];
+  const legend=phases.map((p,i)=>`<rect x="${12+i*110}" y="${H-28}" width="10" height="10" rx="2" fill="${p.c}"/>
+    <text x="${26+i*110}" y="${H-23}" dominant-baseline="central" font-size="9" fill="#6B7280" font-family="Be Vietnam Pro,sans-serif">${p.label}</text>`).join('');
+
+  document.getElementById('gantt-wrap').innerHTML=`
+  <svg width="100%" viewBox="0 0 ${W} ${H}" style="border:1px solid var(--g200);border-radius:8px">
+    <defs><pattern id="done-stripe" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="2" height="4" fill="#fff"/>
+    </pattern></defs>
+    <rect width="${W}" height="${H}" fill="#fff" rx="8"/>
+    <!-- Column headers -->
+    <rect x="0" y="0" width="${leftW}" height="${headerH}" fill="#F3F4F6" stroke="#E5E7EB" stroke-width="0.5"/>
+    <text x="12" y="${headerH/2}" dominant-baseline="central" font-size="10" font-weight="700" fill="#374151" font-family="Be Vietnam Pro,sans-serif">Task</text>
+    <rect x="${leftW}" y="0" width="${ownerW}" height="${headerH}" fill="#F3F4F6" stroke="#E5E7EB" stroke-width="0.5"/>
+    <text x="${leftW+ownerW/2}" y="${headerH/2}" text-anchor="middle" dominant-baseline="central" font-size="10" font-weight="700" fill="#374151" font-family="Be Vietnam Pro,sans-serif">Owner</text>
+    ${weekHeader}${dayHeader}${gridLines}${rows}${bars}${todayLine}${legend}
+  </svg>`;
+}
+
+const FLOW_CHARTS = [
+  // Luong 1 SE
+  `<svg width="100%" viewBox="0 0 780 480" style="min-width:600px">
+  <defs><marker id="fc-ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#185FA5" stroke-width="1.5" stroke-linecap="round"/></marker>
+  <marker id="fc-ar-n" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#854F0B" stroke-width="1.5" stroke-linecap="round"/></marker>
+  <marker id="fc-ar-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#3B6D11" stroke-width="1.5" stroke-linecap="round"/></marker>
+  <marker id="fc-ar-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#A32D2D" stroke-width="1.5" stroke-linecap="round"/></marker>
+  <marker id="fc-ar-o" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#C25B10" stroke-width="1.5" stroke-linecap="round"/></marker></defs>
+  <!-- Steps top row -->
+  ${['SE-1\nTiếp nhận','SE-2\nKhảo sát+BG','SE-3\nTL Review','SE-4\nKH Review'].map((s,i)=>{
+    const parts=s.split('\n'), x=20+i*185, w=175;
+    return `<rect x="${x}" y="20" width="${w}" height="48" rx="8" fill="#E6F1FB" stroke="#185FA5" stroke-width="1"/>
+      <text x="${x+w/2}" y="36" text-anchor="middle" font-size="11" font-weight="600" fill="#185FA5" font-family="Be Vietnam Pro,sans-serif">${parts[0]}</text>
+      <text x="${x+w/2}" y="52" text-anchor="middle" font-size="10" fill="#374151" font-family="Be Vietnam Pro,sans-serif">${parts[1]}</text>
+      ${i<3?`<line x1="${x+w}" y1="44" x2="${x+w+10}" y2="44" stroke="#185FA5" stroke-width="1.2" marker-end="url(#fc-ar)"/>`:''}`;
+  }).join('')}
+  <!-- KH reject -->
+  <path d="M760 44 L760 110 L680 110" fill="none" stroke="#A32D2D" stroke-width="1" stroke-dasharray="4 2" marker-end="url(#fc-ar-r)"/>
+  <rect x="680" y="92" width="80" height="28" rx="12" fill="#FEE8E8" stroke="#A32D2D" stroke-width="0.8"/>
+  <text x="720" y="106" text-anchor="middle" dominant-baseline="central" font-size="9" font-weight="600" fill="#A32D2D" font-family="Be Vietnam Pro,sans-serif">Từ chối → KT</text>
+  <!-- KH adjust back -->
+  <path d="M20 44 L20 108 L195 108" fill="none" stroke="#854F0B" stroke-width="1" stroke-dasharray="4 2" marker-end="url(#fc-ar-n)"/>
+  <text x="100" y="104" text-anchor="middle" font-size="9" fill="#854F0B" font-family="Be Vietnam Pro,sans-serif">Chỉnh sửa lại</text>
+  <!-- Diamond: KM? -->
+  <polygon points="390,130 470,160 390,190 310,160" fill="#FAEEDA" stroke="#854F0B" stroke-width="1"/>
+  <text x="390" y="155" text-anchor="middle" dominant-baseline="central" font-size="10" font-weight="600" fill="#854F0B" font-family="Be Vietnam Pro,sans-serif">Có khuyến mại?</text>
+  <line x1="390" y1="68" x2="390" y2="130" stroke="#185FA5" stroke-width="1.2" marker-end="url(#fc-ar)"/>
+  <!-- No KM -->
+  <line x1="390" y1="190" x2="390" y2="240" stroke="#3B6D11" stroke-width="1.2" marker-end="url(#fc-ar-g)"/>
+  <text x="400" y="218" font-size="9" fill="#3B6D11" font-family="Be Vietnam Pro,sans-serif">Không</text>
+  <!-- Yes KM -->
+  <path d="M310 160 L200 160 L200 240" fill="none" stroke="#C25B10" stroke-width="1" stroke-dasharray="4 2" marker-end="url(#fc-ar-o)"/>
+  <text x="248" y="155" font-size="9" fill="#C25B10" font-family="Be Vietnam Pro,sans-serif">Có → Duyệt 2 cấp</text>
+  <rect x="140" y="240" width="150" height="36" rx="8" fill="#FDE8D8" stroke="#C25B10" stroke-width="1"/>
+  <text x="215" y="258" text-anchor="middle" dominant-baseline="central" font-size="10" font-weight="600" fill="#C25B10" font-family="Be Vietnam Pro,sans-serif">HoD/Deputy → Director</text>
+  <line x1="215" y1="276" x2="360" y2="276" stroke="#C25B10" stroke-width="1" stroke-dasharray="4 2" marker-end="url(#fc-ar-o)"/>
+  <!-- SE-5,6,7 -->
+  ${['SE-5\nĐK Thanh toán','SE-6\nSoạn HĐ','SE-7\nBàn giao'].map((s,i)=>{
+    const parts=s.split('\n'), x=355+i*130, w=122;
+    return `<rect x="${x}" y="255" width="${w}" height="42" rx="8" fill="#E6F1FB" stroke="#185FA5" stroke-width="1"/>
+      <text x="${x+w/2}" y="272" text-anchor="middle" font-size="10" font-weight="600" fill="#185FA5" font-family="Be Vietnam Pro,sans-serif">${parts[0]}</text>
+      <text x="${x+w/2}" y="286" text-anchor="middle" font-size="9" fill="#374151" font-family="Be Vietnam Pro,sans-serif">${parts[1]}</text>
+      ${i<2?`<line x1="${x+w}" y1="276" x2="${x+w+8}" y2="276" stroke="#185FA5" stroke-width="1.2" marker-end="url(#fc-ar)"/>`:''}`;
+  }).join('')}
+  <!-- CC auto -->
+  <line x1="745" y1="276" x2="745" y2="370" stroke="#C25B10" stroke-width="1.2" stroke-dasharray="5 3" marker-end="url(#fc-ar-o)"/>
+  <rect x="660" y="372" width="170" height="36" rx="8" fill="#FDE8D8" stroke="#C25B10" stroke-width="1"/>
+  <text x="745" y="390" text-anchor="middle" dominant-baseline="central" font-size="10" font-weight="600" fill="#C25B10" font-family="Be Vietnam Pro,sans-serif">⚡ Tạo phiếu công cụ</text>
+  <!-- TK auto -->
+  <path d="M477 297 L477 370 L400 370" fill="none" stroke="#1A7A5E" stroke-width="1.2" stroke-dasharray="5 3" marker-end="url(#fc-ar)"/>
+  <rect x="220" y="355" width="180" height="36" rx="8" fill="#E1F5EE" stroke="#1A7A5E" stroke-width="1"/>
+  <text x="310" y="373" text-anchor="middle" dominant-baseline="central" font-size="10" font-weight="600" fill="#1A7A5E" font-family="Be Vietnam Pro,sans-serif">→ Luồng 2: Triển khai</text>
+  <!-- End label -->
+  <text x="390" y="240" text-anchor="middle" font-size="9" fill="#374151" font-family="Be Vietnam Pro,sans-serif" font-style="italic">Soạn HĐ nội bộ duyệt</text>
+  </svg>`,
+
+  // Luong 2 TRIEN KHAI - simplified flowchart
+  `<svg width="100%" viewBox="0 0 600 420" style="min-width:500px">
+  <defs><marker id="f2-ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#1A7A5E" stroke-width="1.5" stroke-linecap="round"/></marker>
+  <marker id="f2-n" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#854F0B" stroke-width="1.5" stroke-linecap="round"/></marker>
+  <marker id="f2-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#3B6D11" stroke-width="1.5" stroke-linecap="round"/></marker></defs>
+  ${[
+    {label:'TK-1 Chuẩn bị (Wework)',sub:'PM tạo task, milestone, phân công'},
+    {label:'TK-2 Nhà kho — Pipeline',sub:'DE xây data pipeline & data mart'},
+    {label:'TK-3 Xây dựng báo cáo',sub:'DA visualize dashboard/report'},
+    {label:'TK-4 Kiểm thử QA',sub:'Đối soát số liệu, checklist 100%'},
+    {label:'TK-5 Bàn giao & nghiệm thu',sub:'Demo KH, ký nghiệm thu'},
+  ].map((t,i)=>{
+    const y=20+i*74, x=100, w=360, dy=y+36;
+    const diam=i>0?`<polygon points="300,${y+74} 380,${y+98} 300,${y+122} 220,${y+98}" fill="#FAEEDA" stroke="#854F0B" stroke-width="0.8"/>
+      <text x="300" y="${y+98}" text-anchor="middle" dominant-baseline="central" font-size="9" font-weight="600" fill="#854F0B" font-family="Be Vietnam Pro,sans-serif">Leader duyệt?</text>
+      <path d="M220 ${y+98} L140 ${y+98} L140 ${y+36}" fill="none" stroke="#854F0B" stroke-width="1" stroke-dasharray="3 2" marker-end="url(#f2-n)"/>
+      <text x="105" y="${y+80}" text-anchor="middle" font-size="8.5" fill="#854F0B" font-family="Be Vietnam Pro,sans-serif">Chưa đạt</text>
+      <line x1="300" y1="${y+122}" x2="300" y2="${y+148}" stroke="#3B6D11" stroke-width="1.2" marker-end="url(#f2-g)"/>
+      <text x="310" y="${y+138}" font-size="8.5" fill="#3B6D11" font-family="Be Vietnam Pro,sans-serif">Đạt</text>`:'';
+    return `<rect x="${x}" y="${y}" width="${w}" height="48" rx="8" fill="#E1F5EE" stroke="#1A7A5E" stroke-width="1"/>
+      <text x="${x+w/2}" y="${y+18}" text-anchor="middle" font-size="11" font-weight="600" fill="#1A7A5E" font-family="Be Vietnam Pro,sans-serif">${t.label}</text>
+      <text x="${x+w/2}" y="${y+34}" text-anchor="middle" font-size="9.5" fill="#374151" font-family="Be Vietnam Pro,sans-serif">${t.sub}</text>
+      ${i===0?`<line x1="300" y1="${y+48}" x2="300" y2="${y+74}" stroke="#1A7A5E" stroke-width="1.2" marker-end="url(#f2-ar)"/>`:''}`;
+  }).join('')}
+  <rect x="186" y="388" width="228" height="28" rx="14" fill="#EAF3DE" stroke="#3B6D11" stroke-width="1"/>
+  <text x="300" y="402" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="600" fill="#3B6D11" font-family="Be Vietnam Pro,sans-serif">Đóng dự án → Bảo trì</text>
+  </svg>`,
+
+  // Luong 3 WORKLOAD
+  `<svg width="100%" viewBox="0 0 560 320" style="min-width:460px">
+  <defs><marker id="f3-ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#7B2FA0" stroke-width="1.5" stroke-linecap="round"/></marker>
+  <marker id="f3-n" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#854F0B" stroke-width="1.5" stroke-linecap="round"/></marker>
+  <marker id="f3-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#3B6D11" stroke-width="1.5" stroke-linecap="round"/></marker></defs>
+  <rect x="170" y="16" width="220" height="36" rx="18" fill="#F0E8FA" stroke="#7B2FA0" stroke-width="1"/>
+  <text x="280" y="34" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="600" fill="#7B2FA0" font-family="Be Vietnam Pro,sans-serif">Thứ 6 — Điền webform</text>
+  <line x1="280" y1="52" x2="280" y2="72" stroke="#7B2FA0" stroke-width="1.2" marker-end="url(#f3-ar)"/>
+  <polygon points="280,74 370,108 280,142 190,108" fill="#FAEEDA" stroke="#854F0B" stroke-width="1"/>
+  <text x="280" y="102" text-anchor="middle" dominant-baseline="central" font-size="10" font-weight="600" fill="#854F0B" font-family="Be Vietnam Pro,sans-serif">Điền đầy đủ?</text>
+  <path d="M190 108 L120 108 L120 34 L170 34" fill="none" stroke="#854F0B" stroke-width="1" stroke-dasharray="3 2" marker-end="url(#f3-n)"/>
+  <text x="92" y="76" font-size="8.5" fill="#854F0B" font-family="Be Vietnam Pro,sans-serif">Thiếu</text>
+  <line x1="280" y1="142" x2="280" y2="162" stroke="#3B6D11" stroke-width="1.2" marker-end="url(#f3-g)"/>
+  <text x="290" y="155" font-size="9" fill="#3B6D11" font-family="Be Vietnam Pro,sans-serif">Đủ</text>
+  <rect x="130" y="164" width="300" height="42" rx="8" fill="#F0E8FA" stroke="#7B2FA0" stroke-width="1"/>
+  <text x="280" y="180" text-anchor="middle" font-size="11" font-weight="600" fill="#7B2FA0" font-family="Be Vietnam Pro,sans-serif">WF-2 Leader review & phân bổ</text>
+  <text x="280" y="196" text-anchor="middle" font-size="9.5" fill="#374151" font-family="Be Vietnam Pro,sans-serif">Cân bằng workload, xác nhận kế hoạch</text>
+  <line x1="280" y1="206" x2="280" y2="226" stroke="#7B2FA0" stroke-width="1.2" marker-end="url(#f3-ar)"/>
+  <polygon points="280,228 380,260 280,292 180,260" fill="#FAEEDA" stroke="#854F0B" stroke-width="1"/>
+  <text x="280" y="254" text-anchor="middle" dominant-baseline="central" font-size="10" font-weight="600" fill="#854F0B" font-family="Be Vietnam Pro,sans-serif">Workload cân bằng?</text>
+  <path d="M380 260 L460 260 L460 185 L430 185" fill="none" stroke="#854F0B" stroke-width="1" stroke-dasharray="3 2" marker-end="url(#f3-n)"/>
+  <text x="422" y="230" font-size="8.5" fill="#854F0B" font-family="Be Vietnam Pro,sans-serif">Điều chỉnh</text>
+  <line x1="280" y1="292" x2="280" y2="300" stroke="#3B6D11" stroke-width="1.2" marker-end="url(#f3-g)"/>
+  <rect x="170" y="301" width="220" height="14" rx="7" fill="#EAF3DE" stroke="#3B6D11" stroke-width="0.8"/>
+  <text x="280" y="308" text-anchor="middle" dominant-baseline="central" font-size="9" font-weight="600" fill="#3B6D11" font-family="Be Vietnam Pro,sans-serif">Kế hoạch tuần xác nhận → Vận hành</text>
+  </svg>`,
+
+  // Luong 4 CONG CU
+  `<svg width="100%" viewBox="0 0 560 340" style="min-width:460px">
+  <defs><marker id="f4-ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#C25B10" stroke-width="1.5" stroke-linecap="round"/></marker>
+  <marker id="f4-n" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#854F0B" stroke-width="1.5" stroke-linecap="round"/></marker>
+  <marker id="f4-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#3B6D11" stroke-width="1.5" stroke-linecap="round"/></marker></defs>
+  <rect x="155" y="12" width="250" height="40" rx="8" fill="#FDE8D8" stroke="#C25B10" stroke-width="1"/>
+  <text x="280" y="26" text-anchor="middle" font-size="11" font-weight="600" fill="#C25B10" font-family="Be Vietnam Pro,sans-serif">CC-1 Phiếu đề xuất mua công cụ</text>
+  <text x="280" y="42" text-anchor="middle" font-size="9.5" fill="#374151" font-family="Be Vietnam Pro,sans-serif">Tự nhận dữ liệu từ SE-7</text>
+  <line x1="280" y1="52" x2="280" y2="72" stroke="#C25B10" stroke-width="1.2" marker-end="url(#f4-ar)"/>
+  <rect x="155" y="74" width="250" height="40" rx="8" fill="#FDE8D8" stroke="#C25B10" stroke-width="1"/>
+  <text x="280" y="88" text-anchor="middle" font-size="11" font-weight="600" fill="#C25B10" font-family="Be Vietnam Pro,sans-serif">CC-2 Duyệt cấp 1</text>
+  <text x="280" y="104" text-anchor="middle" font-size="9.5" fill="#374151" font-family="Be Vietnam Pro,sans-serif">Head of Data / Deputy Manager</text>
+  <polygon points="280,128 370,158 280,188 190,158" fill="#FAEEDA" stroke="#854F0B" stroke-width="1"/>
+  <text x="280" y="152" text-anchor="middle" dominant-baseline="central" font-size="10" font-weight="600" fill="#854F0B" font-family="Be Vietnam Pro,sans-serif">HoD duyệt?</text>
+  <line x1="280" y1="114" x2="280" y2="128" stroke="#C25B10" stroke-width="1.2" marker-end="url(#f4-ar)"/>
+  <path d="M190 158 L120 158 L120 94 L155 94" fill="none" stroke="#854F0B" stroke-width="1" stroke-dasharray="3 2" marker-end="url(#f4-n)"/>
+  <text x="88" y="134" font-size="8.5" fill="#854F0B" font-family="Be Vietnam Pro,sans-serif">Không duyệt</text>
+  <line x1="280" y1="188" x2="280" y2="208" stroke="#3B6D11" stroke-width="1.2" marker-end="url(#f4-g)"/>
+  <rect x="155" y="210" width="250" height="40" rx="8" fill="#FDE8D8" stroke="#C25B10" stroke-width="1"/>
+  <text x="280" y="224" text-anchor="middle" font-size="11" font-weight="600" fill="#C25B10" font-family="Be Vietnam Pro,sans-serif">CC-2 Duyệt cấp 2</text>
+  <text x="280" y="240" text-anchor="middle" font-size="9.5" fill="#374151" font-family="Be Vietnam Pro,sans-serif">Director / CEO phê duyệt</text>
+  <polygon points="280,264 370,290 280,316 190,290" fill="#FAEEDA" stroke="#854F0B" stroke-width="1"/>
+  <text x="280" y="284" text-anchor="middle" dominant-baseline="central" font-size="10" font-weight="600" fill="#854F0B" font-family="Be Vietnam Pro,sans-serif">Director duyệt?</text>
+  <line x1="280" y1="250" x2="280" y2="264" stroke="#C25B10" stroke-width="1.2" marker-end="url(#f4-ar)"/>
+  <path d="M190 290 L120 290 L120 230 L155 230" fill="none" stroke="#854F0B" stroke-width="1" stroke-dasharray="3 2" marker-end="url(#f4-n)"/>
+  <text x="88" y="268" font-size="8.5" fill="#854F0B" font-family="Be Vietnam Pro,sans-serif">Không duyệt</text>
+  <line x1="280" y1="316" x2="280" y2="326" stroke="#3B6D11" stroke-width="1.2" marker-end="url(#f4-g)"/>
+  <rect x="175" y="327" width="210" height="10" rx="5" fill="#EAF3DE" stroke="#3B6D11" stroke-width="0.8"/>
+  <text x="280" y="332" text-anchor="middle" dominant-baseline="central" font-size="8.5" font-weight="600" fill="#3B6D11" font-family="Be Vietnam Pro,sans-serif">CC-3 Mua & kích hoạt → Phiếu bàn giao</text>
+  </svg>`
+,
+
+  // Luong 5 BAO HANH
+  `<svg width="100%" viewBox="0 0 680 520" style="min-width:500px" role="img">
+  <title>Lưu đồ Luồng 5 Bảo hành Bảo trì</title>
+  <desc>5 bước bảo hành từ khởi tạo phiếu đến quyết toán</desc>
+  <defs><marker id="f5-ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#8B2252" stroke-width="1.5" stroke-linecap="round"/></marker>
+  <marker id="f5-n" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#854F0B" stroke-width="1.5" stroke-linecap="round"/></marker>
+  <marker id="f5-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#3B6D11" stroke-width="1.5" stroke-linecap="round"/></marker></defs>
+
+  <!-- START -->
+  <rect x="220" y="12" width="240" height="32" rx="16" fill="#F9E0EC" stroke="#8B2252" stroke-width="1"/>
+  <text x="340" y="28" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="600" fill="#5C1538" font-family="Be Vietnam Pro,sans-serif">Sau TK-5 nghiệm thu</text>
+  <line x1="340" y1="44" x2="340" y2="62" stroke="#8B2252" stroke-width="1.2" marker-end="url(#f5-ar)"/>
+
+  <!-- BH-1 -->
+  <rect x="150" y="64" width="380" height="44" rx="8" fill="#F9E0EC" stroke="#8B2252" stroke-width="1"/>
+  <text x="340" y="80" text-anchor="middle" font-size="11" font-weight="600" fill="#5C1538" font-family="Be Vietnam Pro,sans-serif">BH-1 — Khởi tạo phiếu bảo hành</text>
+  <text x="340" y="96" text-anchor="middle" font-size="9.5" fill="#6B7280" font-family="Be Vietnam Pro,sans-serif">Ghi BBNT, điều khoản, phân công DA phụ trách</text>
+  <line x1="340" y1="108" x2="340" y2="126" stroke="#8B2252" stroke-width="1.2" marker-end="url(#f5-ar)"/>
+
+  <!-- BH-2 loop block -->
+  <rect x="150" y="128" width="380" height="44" rx="8" fill="#F9E0EC" stroke="#8B2252" stroke-width="1"/>
+  <text x="340" y="144" text-anchor="middle" font-size="11" font-weight="600" fill="#5C1538" font-family="Be Vietnam Pro,sans-serif">BH-2 — Biên bản theo dõi định kỳ</text>
+  <text x="340" y="160" text-anchor="middle" font-size="9.5" fill="#6B7280" font-family="Be Vietnam Pro,sans-serif">Gửi BBNT 2 tuần/lần — log tình trạng & xử lý</text>
+  <!-- Loop arrow -->
+  <path d="M530 150 L560 150 L560 150" fill="none" stroke="#854F0B" stroke-width="1" stroke-dasharray="3 2"/>
+  <path d="M560 150 L560 108 L530 108" fill="none" stroke="#854F0B" stroke-width="1" stroke-dasharray="3 2" marker-end="url(#f5-n)"/>
+  <text x="565" y="130" font-size="9" fill="#854F0B" font-family="Be Vietnam Pro,sans-serif">Lặp 2 tuần/lần</text>
+  <line x1="340" y1="172" x2="340" y2="190" stroke="#8B2252" stroke-width="1.2" marker-end="url(#f5-ar)"/>
+
+  <!-- DIAMOND: Có sự cố? -->
+  <polygon points="340,192 440,226 340,260 240,226" fill="#FAEEDA" stroke="#854F0B" stroke-width="1"/>
+  <text x="340" y="220" text-anchor="middle" dominant-baseline="central" font-size="10" font-weight="600" fill="#854F0B" font-family="Be Vietnam Pro,sans-serif">Có sự cố phát sinh?</text>
+  <!-- Có sự cố -->
+  <path d="M440 226 L540 226 L540 280" fill="none" stroke="#A32D2D" stroke-width="1" stroke-dasharray="4 2" marker-end="url(#f5-ar)"/>
+  <text x="488" y="220" font-size="9" fill="#A32D2D" font-family="Be Vietnam Pro,sans-serif">Có</text>
+  <rect x="466" y="282" width="194" height="44" rx="8" fill="#FCEBEB" stroke="#A32D2D" stroke-width="1"/>
+  <text x="563" y="298" text-anchor="middle" font-size="10" font-weight="600" fill="#A32D2D" font-family="Be Vietnam Pro,sans-serif">BH-3 — Xử lý sự cố</text>
+  <text x="563" y="314" text-anchor="middle" font-size="9.5" fill="#6B7280" font-family="Be Vietnam Pro,sans-serif">Log ticket → xử lý trong SLA</text>
+  <path d="M563 326 L563 360 L440 360" fill="none" stroke="#854F0B" stroke-width="1" stroke-dasharray="3 2" marker-end="url(#f5-n)"/>
+  <!-- Không sự cố -->
+  <line x1="340" y1="260" x2="340" y2="340" stroke="#3B6D11" stroke-width="1.2" marker-end="url(#f5-g)"/>
+  <text x="350" y="305" font-size="9" fill="#3B6D11" font-family="Be Vietnam Pro,sans-serif">Không</text>
+
+  <!-- BH-4 -->
+  <rect x="150" y="342" width="290" height="44" rx="8" fill="#F9E0EC" stroke="#8B2252" stroke-width="1"/>
+  <text x="295" y="358" text-anchor="middle" font-size="11" font-weight="600" fill="#5C1538" font-family="Be Vietnam Pro,sans-serif">BH-4 — Tổng kết tháng</text>
+  <text x="295" y="374" text-anchor="middle" font-size="9.5" fill="#6B7280" font-family="Be Vietnam Pro,sans-serif">Báo cáo lỗi + uptime gửi KH (trước ngày 5)</text>
+  <line x1="295" y1="386" x2="295" y2="406" stroke="#8B2252" stroke-width="1.2" marker-end="url(#f5-ar)"/>
+  <!-- Loop tháng -->
+  <path d="M440 364 L470 364 L470 226" fill="none" stroke="#854F0B" stroke-width="1" stroke-dasharray="3 2"/>
+  <text x="474" y="300" font-size="9" fill="#854F0B" font-family="Be Vietnam Pro,sans-serif">Lặp hàng tháng</text>
+
+  <!-- DIAMOND: Hết BH? -->
+  <polygon points="295,408 390,440 295,472 200,440" fill="#FAEEDA" stroke="#854F0B" stroke-width="1"/>
+  <text x="295" y="434" text-anchor="middle" dominant-baseline="central" font-size="10" font-weight="600" fill="#854F0B" font-family="Be Vietnam Pro,sans-serif">Còn < 30 ngày BH?</text>
+  <line x1="295" y1="472" x2="295" y2="490" stroke="#8B2252" stroke-width="1.2" marker-end="url(#f5-ar)"/>
+  <text x="305" y="484" font-size="9" fill="#8B2252" font-family="Be Vietnam Pro,sans-serif">Có</text>
+  <path d="M200 440 L150 440 L150 364 L150 364" fill="none" stroke="#854F0B" stroke-width="1" stroke-dasharray="3 2" marker-end="url(#f5-n)"/>
+  <text x="110" y="410" font-size="9" fill="#854F0B" font-family="Be Vietnam Pro,sans-serif">Chưa hết</text>
+
+  <!-- BH-5 -->
+  <rect x="150" y="492" width="290" height="20" rx="8" fill="#5C1538" stroke="#8B2252" stroke-width="1"/>
+  <text x="295" y="502" text-anchor="middle" dominant-baseline="central" font-size="10" font-weight="600" fill="#fff" font-family="Be Vietnam Pro,sans-serif">BH-5 — Quyết toán & gia hạn / HĐ mới</text>
+  </svg>`
+];
+
+function showFlowChart(i){
+  document.querySelectorAll('[id^="fct-"]').forEach((btn,j)=>{
+    const colors=['#185FA5','#1A7A5E','#7B2FA0','#C25B10','#8B2252'];
+    btn.style.background = j===i ? colors[j] : 'var(--w)';
+    btn.style.color = j===i ? '#fff' : 'var(--g500)';
+    btn.style.borderColor = j===i ? colors[j] : 'var(--g300)';
+  });
+  document.getElementById('flow-chart-display').innerHTML = FLOW_CHARTS[i];
+}
+
+
+
+// ============================================================
+// LUỒNG 5 — BẢO HÀNH & BẢO TRÌ
+// ============================================================
+function fBH1(){
+  const d=D();
+  return `
+  <div class="fs" style="background:var(--rose-light,#F9E0EC);border-radius:8px;padding:12px 16px;margin-bottom:18px">
+    <div style="font-size:13px;font-weight:600;color:var(--rose-dark,#5C1538)">⚡ Phiếu bảo hành tự động tạo sau TK-5 — kiểm tra và xác nhận thông tin</div>
+  </div>
+
+  <div class="fs">${stitle('Thông tin hợp đồng bảo hành',4)}
+    <div class="fg fg3">
+      <div class="fgrp"><label class="req">Khách hàng</label><input id="bh_kh" value="${esc(d.bh_kh)}" placeholder="Tự lấy từ SE-1"/></div>
+      <div class="fgrp"><label>Số hợp đồng</label><input id="bh_hd" value="${esc(d.bh_hd)}" placeholder="Tự lấy từ SE-6"/></div>
+      <div class="fgrp"><label>Số biên bản nghiệm thu</label><input id="bh_bbnt" value="${esc(d.bh_bbnt)}" placeholder="BBNT-2025-001"/></div>
+    </div>
+    <div class="fg fg3" style="margin-top:10px">
+      <div class="fgrp"><label>PM phụ trách</label><input id="bh_pm" value="${esc(d.bh_pm)}" placeholder="Tự lấy từ TK-1"/></div>
+      <div class="fgrp"><label>DA phụ trách bảo hành</label><input id="bh_da" value="${esc(d.bh_da)}" placeholder="Tự lấy từ TK-1"/></div>
+      <div class="fgrp"><label>Leader phụ trách</label><input id="bh_leader" value="${esc(d.bh_leader)}" placeholder="Tên Leader"/></div>
+    </div>
+  </div>
+
+  <div class="fs">${stitle('Thời hạn & điều khoản bảo hành',4)}
+    <div class="fg fg3">
+      <div class="fgrp"><label class="req">Số tháng bảo hành</label><input id="bh_so_thang" type="number" min="1" value="${esc(d.bh_so_thang)||1}" oninput="calcBHEnd()"/></div>
+      <div class="fgrp"><label class="req">Ngày bắt đầu BH</label><input id="bh_bd" type="date" value="${esc(d.bh_bd)}" oninput="calcBHEnd()"/></div>
+      <div class="fgrp"><label>Ngày kết thúc BH (tự tính)</label><input id="bh_kt" type="date" value="${esc(d.bh_kt)}" readonly style="background:var(--g100);color:var(--g700)"/></div>
+    </div>
+    <div class="fg fg3" style="margin-top:10px">
+      <div class="fgrp"><label>SLA phản hồi sự cố</label>${sel('bh_sla',['4 giờ làm việc','8 giờ làm việc','1 ngày làm việc','2 ngày làm việc'],d.bh_sla)}</div>
+      <div class="fgrp"><label>Tần suất BBNT định kỳ</label>${sel('bh_tan_suat',['2 tuần/lần','1 tháng/lần','Theo yêu cầu'],d.bh_tan_suat)}</div>
+      <div class="fgrp"><label>Kênh báo cáo</label>${sel('bh_kenh',['Email','Base','Zalo','Cả 3'],d.bh_kenh)}</div>
+    </div>
+    <div class="fgrp" style="margin-top:10px"><label>Phạm vi bảo hành (từ HĐ)</label>
+      <textarea id="bh_pham_vi" placeholder="Liệt kê các hạng mục báo cáo trong phạm vi bảo hành...">${esc(d.bh_pham_vi)}</textarea></div>
+  </div>
+
+  <div class="fs">${stitle('Log biên bản nghiệm thu (BBNT)',4)}
+    <div class="tw"><table>
+      <thead><tr><th style="width:110px">Ngày ký</th><th>Nội dung chính</th><th style="width:110px">Người ký KH</th><th style="width:100px">File đính kèm</th><th style="width:28px"></th></tr></thead>
+      <tbody id="tb-bbnt">${(d.bbnt||[{ngay:'',noidung:'BBNT khởi tạo sau nghiệm thu dự án',nguoiky:'',file:''}]).map((b,i)=>bbntRow(b,i)).join('')}</tbody>
+    </table></div>
+    <button class="tadd tadd-4" onclick="addBBNTRow()">+ Thêm biên bản</button>
+  </div>`;
+  setTimeout(calcBHEnd,80);
+}
+
+function bbntRow(b,i){return`<tr>
+  <td><input type="date" value="${esc(b.ngay)}"/></td>
+  <td><input value="${esc(b.noidung)}" placeholder="Nội dung BBNT..."/></td>
+  <td><input value="${esc(b.nguoiky)}" placeholder="Người ký phía KH"/></td>
+  <td><input value="${esc(b.file)}" placeholder="Link Drive..."/></td>
+  <td><button class="tdel" onclick="this.closest('tr').remove()">×</button></td>
+</tr>`}
+function addBBNTRow(){document.getElementById('tb-bbnt').insertAdjacentHTML('beforeend',bbntRow({},0))}
+
+function calcBHEnd(){
+  const bd=document.getElementById('bh_bd')?.value;
+  const thang=parseInt(document.getElementById('bh_so_thang')?.value)||1;
+  if(!bd) return;
+  const d=new Date(bd);
+  d.setMonth(d.getMonth()+thang);
+  const kt=d.toISOString().split('T')[0];
+  const el=document.getElementById('bh_kt');
+  if(el){ el.value=kt; }
+  // Update progress bar if visible
+  updateBHProgress();
+}
+
+function updateBHProgress(){
+  const bd=document.getElementById('bh_bd')?.value;
+  const kt=document.getElementById('bh_kt')?.value;
+  if(!bd||!kt) return;
+  const now=new Date(), start=new Date(bd), end=new Date(kt);
+  const pct=Math.min(100,Math.max(0,Math.round((now-start)/(end-start)*100)));
+  const el=document.getElementById('bh-progress-fill');
+  if(el) el.style.width=pct+'%';
+  const el2=document.getElementById('bh-progress-label');
+  if(el2) el2.textContent=pct+'% thời gian bảo hành đã qua';
+}
+
+function fBH2(){
+  const d=D(), d0=state['4_0']||{};
+  const bienBan=d.bien_ban||[{ngay:'',tuan:'',tinh_trang:'Ổn định',loi_phat_sinh:'Không',xu_ly:'',nguoi_gui:'',kh_xac_nhan:false}];
+  return `
+  <div class="fs">${stitle('Thông tin định kỳ',4)}
+    <div class="fg fg3">
+      <div class="fgrp"><label>Khách hàng</label><input id="bb_kh" value="${esc(d.bb_kh||d0.bh_kh)}" placeholder="Tên KH"/></div>
+      <div class="fgrp"><label>DA phụ trách</label><input id="bb_da" value="${esc(d.bb_da||d0.bh_da)}" placeholder="Tên DA"/></div>
+      <div class="fgrp"><label>Kỳ báo cáo</label><input id="bb_ky" value="${esc(d.bb_ky)}" placeholder="VD: Tuần 1–2 / T6/2025"/></div>
+    </div>
+  </div>
+
+  <div class="fs">${stitle('Bảng log biên bản theo dõi 2 tuần/lần',4)}
+    <div class="tw"><table>
+      <thead><tr>
+        <th style="width:105px">Ngày gửi</th>
+        <th style="width:90px">Kỳ theo dõi</th>
+        <th style="width:100px">Tình trạng HT</th>
+        <th>Lỗi phát sinh</th>
+        <th>Hành động xử lý</th>
+        <th style="width:100px">Người gửi</th>
+        <th style="width:80px;text-align:center">KH xác nhận</th>
+        <th style="width:28px"></th>
+      </tr></thead>
+      <tbody id="tb-bienban">${bienBan.map((b,i)=>bienBanRow(b,i)).join('')}</tbody>
+    </table></div>
+    <button class="tadd tadd-4" onclick="addBienBanRow()">+ Thêm biên bản 2 tuần</button>
+  </div>
+
+  <div class="fs">${stitle('Thống kê nhanh',4)}
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px">
+      <div style="background:var(--green-light);border:1px solid var(--green);border-radius:8px;padding:12px;text-align:center">
+        <div style="font-size:22px;font-weight:700;color:var(--green)" id="bb-count-ok">—</div>
+        <div style="font-size:11px;color:var(--g500);margin-top:2px">Kỳ ổn định</div>
+      </div>
+      <div style="background:var(--amber-light);border:1px solid var(--amber);border-radius:8px;padding:12px;text-align:center">
+        <div style="font-size:22px;font-weight:700;color:var(--amber)" id="bb-count-loi">—</div>
+        <div style="font-size:11px;color:var(--g500);margin-top:2px">Kỳ có lỗi</div>
+      </div>
+      <div style="background:var(--blue-light);border:1px solid var(--blue);border-radius:8px;padding:12px;text-align:center">
+        <div style="font-size:22px;font-weight:700;color:var(--blue)" id="bb-count-kh">—</div>
+        <div style="font-size:11px;color:var(--g500);margin-top:2px">KH đã xác nhận</div>
+      </div>
+    </div>
+  </div>`;
+  setTimeout(updateBBStats, 80);
+}
+
+function bienBanRow(b,i){return`<tr>
+  <td><input type="date" value="${esc(b.ngay)}" oninput="updateBBStats()"/></td>
+  <td><input value="${esc(b.ky)}" placeholder="Tuần 1-2/T6..."/></td>
+  <td><select onchange="updateBBStats()">${['Ổn định','Có lỗi nhỏ','Có lỗi nghiêm trọng','Đang xử lý'].map(v=>`<option${b.tinh_trang===v?' selected':''}>${v}</option>`).join('')}</select></td>
+  <td><textarea style="min-height:32px" placeholder="Mô tả lỗi (nếu có)...">${esc(b.loi_phat_sinh)}</textarea></td>
+  <td><textarea style="min-height:32px" placeholder="Hành động đã xử lý...">${esc(b.xu_ly)}</textarea></td>
+  <td><input value="${esc(b.nguoi_gui)}" placeholder="DA phụ trách"/></td>
+  <td style="text-align:center"><input type="checkbox" ${b.kh_xac_nhan?'checked':''} onchange="updateBBStats()" style="width:auto;height:16px"/></td>
+  <td><button class="tdel" onclick="this.closest('tr').remove();updateBBStats()">×</button></td>
+</tr>`}
+function addBienBanRow(){
+  document.getElementById('tb-bienban').insertAdjacentHTML('beforeend',bienBanRow({tinh_trang:'Ổn định'},0));
+  updateBBStats();
+}
+function updateBBStats(){
+  const rows=document.querySelectorAll('#tb-bienban tr');
+  let ok=0,loi=0,kh=0;
+  rows.forEach(tr=>{
+    const sel=tr.querySelector('select');
+    const ck=tr.querySelector('input[type="checkbox"]');
+    if(sel&&sel.value==='Ổn định') ok++;
+    else if(sel) loi++;
+    if(ck&&ck.checked) kh++;
+  });
+  const e1=document.getElementById('bb-count-ok');
+  const e2=document.getElementById('bb-count-loi');
+  const e3=document.getElementById('bb-count-kh');
+  if(e1)e1.textContent=ok;
+  if(e2)e2.textContent=loi;
+  if(e3)e3.textContent=kh;
+}
+
+function fBH3(){
+  const d=D(), d0=state['4_0']||{};
+  const tickets=d.tickets||[{ngay:'',kenh:'',mo_ta:'',muc_do:'Thấp',nguoi_xu_ly:'',thoi_gian_xl:'',trang_thai:'Mới',ket_qua:''}];
+  return `
+  <div class="fs">${stitle('Log sự cố phát sinh',4)}
+    <div class="tw"><table>
+      <thead><tr>
+        <th style="width:105px">Ngày báo</th>
+        <th style="width:80px">Kênh</th>
+        <th>Mô tả sự cố</th>
+        <th style="width:80px">Mức độ</th>
+        <th style="width:100px">DA xử lý</th>
+        <th style="width:80px">TG xử lý</th>
+        <th style="width:100px">Trạng thái</th>
+        <th>Kết quả & hành động</th>
+        <th style="width:28px"></th>
+      </tr></thead>
+      <tbody id="tb-tickets">${tickets.map((t,i)=>ticketRow(t,i)).join('')}</tbody>
+    </table></div>
+    <button class="tadd tadd-4" onclick="addTicketRow()">+ Thêm sự cố</button>
+  </div>
+
+  <div class="fs">${stitle('Thống kê sự cố',4)}
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px" id="ticket-stats">
+      <div style="background:var(--red-light);border:1px solid var(--red);border-radius:8px;padding:10px;text-align:center">
+        <div style="font-size:20px;font-weight:700;color:var(--red)" id="tc-cao">—</div>
+        <div style="font-size:11px;color:var(--g500)">Cao / Nghiêm trọng</div>
+      </div>
+      <div style="background:var(--amber-light);border:1px solid var(--amber);border-radius:8px;padding:10px;text-align:center">
+        <div style="font-size:20px;font-weight:700;color:var(--amber)" id="tc-tb">—</div>
+        <div style="font-size:11px;color:var(--g500)">Trung bình</div>
+      </div>
+      <div style="background:var(--blue-light);border:1px solid var(--blue);border-radius:8px;padding:10px;text-align:center">
+        <div style="font-size:20px;font-weight:700;color:var(--blue)" id="tc-thap">—</div>
+        <div style="font-size:11px;color:var(--g500)">Thấp</div>
+      </div>
+      <div style="background:var(--green-light);border:1px solid var(--green);border-radius:8px;padding:10px;text-align:center">
+        <div style="font-size:20px;font-weight:700;color:var(--green)" id="tc-done">—</div>
+        <div style="font-size:11px;color:var(--g500)">Đã xử lý xong</div>
+      </div>
+    </div>
+  </div>`;
+  setTimeout(updateTicketStats,80);
+}
+
+function ticketRow(t,i){return`<tr>
+  <td><input type="date" value="${esc(t.ngay)}" oninput="updateTicketStats()"/></td>
+  <td><select onchange="updateTicketStats()">${['Email','Base','Zalo','Gọi điện'].map(v=>`<option${t.kenh===v?' selected':''}>${v}</option>`).join('')}</select></td>
+  <td><textarea style="min-height:32px" placeholder="Mô tả sự cố...">${esc(t.mo_ta)}</textarea></td>
+  <td><select onchange="updateTicketStats()">${['Thấp','Trung bình','Cao','Nghiêm trọng'].map(v=>`<option${t.muc_do===v?' selected':''}>${v}</option>`).join('')}</select></td>
+  <td><input value="${esc(t.nguoi_xu_ly)}" placeholder="Tên DA"/></td>
+  <td><input value="${esc(t.thoi_gian_xl)}" placeholder="VD: 2h30" oninput="updateTicketStats()"/></td>
+  <td><select onchange="updateTicketStats()">${['Mới','Đang xử lý','Chờ KH','Đã xử lý','Escalate'].map(v=>`<option${t.trang_thai===v?' selected':''}>${v}</option>`).join('')}</select></td>
+  <td><textarea style="min-height:32px" placeholder="Kết quả xử lý, nguyên nhân...">${esc(t.ket_qua)}</textarea></td>
+  <td><button class="tdel" onclick="this.closest('tr').remove();updateTicketStats()">×</button></td>
+</tr>`}
+function addTicketRow(){document.getElementById('tb-tickets').insertAdjacentHTML('beforeend',ticketRow({muc_do:'Thấp',trang_thai:'Mới'},0));updateTicketStats()}
+function updateTicketStats(){
+  const rows=document.querySelectorAll('#tb-tickets tr');
+  let cao=0,tb=0,thap=0,done=0;
+  rows.forEach(tr=>{
+    const sels=tr.querySelectorAll('select');
+    const muc=sels[1]?.value||'';
+    const tt=sels[2]?.value||'';
+    if(muc==='Cao'||muc==='Nghiêm trọng') cao++;
+    else if(muc==='Trung bình') tb++;
+    else thap++;
+    if(tt==='Đã xử lý') done++;
+  });
+  const set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v};
+  set('tc-cao',cao);set('tc-tb',tb);set('tc-thap',thap);set('tc-done',done);
+}
+
+function fBH4(){
+  const d=D(), d0=state['4_0']||{};
+  return `
+  <div class="fs">${stitle('Báo cáo tổng kết lỗi hàng tháng',4)}
+    <div class="fg fg3">
+      <div class="fgrp"><label class="req">Tháng báo cáo</label><input id="tk_thang_bc" value="${esc(d.tk_thang_bc)}" placeholder="VD: Tháng 6/2025"/></div>
+      <div class="fgrp"><label>Ngày gửi</label><input id="tk_ngay_gui" type="date" value="${esc(d.tk_ngay_gui)}"/></div>
+      <div class="fgrp"><label>DA lập báo cáo</label><input id="tk_da" value="${esc(d.tk_da||d0.bh_da)}" placeholder="Tên DA"/></div>
+    </div>
+  </div>
+
+  <div class="fs">${stitle('Chỉ số tháng',4)}
+    <div class="fg fg2">
+      <div class="fgrp"><label>Tổng số sự cố phát sinh</label><input id="tk_tong_sc" type="number" min="0" value="${esc(d.tk_tong_sc)||0}"/></div>
+      <div class="fgrp"><label>Sự cố đã xử lý xong</label><input id="tk_da_xl" type="number" min="0" value="${esc(d.tk_da_xl)||0}"/></div>
+      <div class="fgrp"><label>Uptime hệ thống (%)</label><input id="tk_uptime" type="number" min="0" max="100" step="0.1" value="${esc(d.tk_uptime)||99}" placeholder="VD: 99.5"/></div>
+      <div class="fgrp"><label>Thời gian xử lý TB (giờ)</label><input id="tk_tg_tb" type="number" min="0" step="0.5" value="${esc(d.tk_tg_tb)}" placeholder="VD: 2.5"/></div>
+    </div>
+  </div>
+
+  <div class="fs">${stitle('Điểm nóng & nguyên nhân gốc rễ',4)}
+    <div class="fgrp"><label>Điểm nóng hệ thống tháng này</label>
+      <textarea id="tk_diem_nong" placeholder="Liệt kê các vấn đề lặp lại, điểm dữ liệu hay lỗi...">${esc(d.tk_diem_nong)}</textarea></div>
+    <div class="fgrp" style="margin-top:10px"><label>Nguyên nhân gốc rễ</label>
+      <textarea id="tk_nguyen_nhan" placeholder="Root cause analysis...">${esc(d.tk_nguyen_nhan)}</textarea></div>
+    <div class="fgrp" style="margin-top:10px"><label>Hành động cải tiến đề xuất</label>
+      <textarea id="tk_cai_tien" placeholder="Đề xuất fix / cải tiến quy trình / nâng cấp hệ thống...">${esc(d.tk_cai_tien)}</textarea></div>
+  </div>
+
+  <div class="fs">${stitle('Trạng thái gửi báo cáo',4)}
+    <div class="fg fg2">
+      <div class="fgrp"><label>Kết quả gửi mail</label>${sel('tk_gui_kq',['','✓ Đã gửi — KH xác nhận','✓ Đã gửi — chờ KH phản hồi','✗ Chưa gửi — quá hạn'],d.tk_gui_kq)}</div>
+      <div class="fgrp"><label>Link báo cáo</label><input id="tk_link" value="${esc(d.tk_link)}" placeholder="Link Drive / BI tool..."/></div>
+    </div>
+    <div class="fgrp" style="margin-top:10px"><label>Ghi chú</label>
+      <textarea id="tk_gc" placeholder="Phản hồi từ KH, điểm cần theo dõi tháng sau...">${esc(d.tk_gc)}</textarea></div>
+  </div>`;
+}
+
+function fBH5(){
+  const d=D(), d0=state['4_0']||{};
+  const bdStr=d.bh5_bd||d0.bh_bd||'';
+  const ktStr=d.bh5_kt||d0.bh_kt||'';
+  const soThang=parseInt(d.bh5_so_thang||d0.bh_so_thang||1);
+  const now=new Date();
+  let daysLeft='—', pct=0;
+  if(ktStr){
+    const kt=new Date(ktStr), bd=new Date(bdStr||ktStr);
+    daysLeft=Math.max(0,Math.round((kt-now)/86400000));
+    pct=Math.min(100,Math.max(0,Math.round((now-bd)/(kt-bd)*100)));
+  }
+  const alertColor=daysLeft!=='—'&&daysLeft<30?'var(--red-light)':'var(--green-light)';
+  const alertBorder=daysLeft!=='—'&&daysLeft<30?'var(--red)':'var(--green)';
+  const alertText=daysLeft!=='—'&&daysLeft<30?'var(--red)':'var(--green)';
+  return `
+  <div class="fs">
+    <div style="background:${alertColor};border:1px solid ${alertBorder};border-radius:10px;padding:16px;text-align:center;margin-bottom:16px">
+      <div style="font-size:32px;font-weight:700;color:${alertText}">${daysLeft} ngày</div>
+      <div style="font-size:13px;color:var(--g500);margin-top:4px">còn lại trong giai đoạn bảo hành</div>
+      <div style="background:var(--g200);border-radius:4px;height:6px;margin-top:12px;overflow:hidden">
+        <div style="height:100%;border-radius:4px;background:${alertText};width:${pct}%;transition:width .5s"></div>
+      </div>
+      <div style="font-size:11px;color:var(--g500);margin-top:4px">${pct}% thời gian bảo hành đã qua</div>
+    </div>
+  </div>
+
+  <div class="fs">${stitle('Thông tin bảo hành',4)}
+    <div class="fg fg3">
+      <div class="fgrp"><label>Khách hàng</label><input id="bh5_kh" value="${esc(d.bh5_kh||d0.bh_kh)}" readonly style="background:var(--g100)"/></div>
+      <div class="fgrp"><label>Ngày bắt đầu BH</label><input id="bh5_bd" type="date" value="${esc(bdStr)}" readonly style="background:var(--g100)"/></div>
+      <div class="fgrp"><label>Ngày kết thúc BH</label><input id="bh5_kt" type="date" value="${esc(ktStr)}" readonly style="background:var(--g100)"/></div>
+    </div>
+  </div>
+
+  <div class="fs">${stitle('Quyết toán & gia hạn',4)}
+    <div class="fg fg2">
+      <div class="fgrp"><label class="req">Quyết định sau BH</label>${sel('bh5_quyet_dinh',['','Gia hạn bảo hành thêm','Chuyển hợp đồng bảo trì mới','Kết thúc — không gia hạn','Nâng cấp lên gói dịch vụ mới'],d.bh5_quyet_dinh)}</div>
+      <div class="fgrp"><label>Số tháng gia hạn (nếu có)</label><input id="bh5_gia_han" type="number" min="0" value="${esc(d.bh5_gia_han)||0}"/></div>
+      <div class="fgrp"><label>Giá trị hợp đồng mới (VNĐ)</label><input id="bh5_gia_tri_moi" type="number" value="${esc(d.bh5_gia_tri_moi)}" placeholder="0"/></div>
+      <div class="fgrp"><label>Ngày ký HĐ mới dự kiến</label><input id="bh5_ngay_ky_moi" type="date" value="${esc(d.bh5_ngay_ky_moi)}"/></div>
+    </div>
+    <div class="fgrp" style="margin-top:10px"><label>Ghi chú quyết toán</label>
+      <textarea id="bh5_gc" placeholder="Điều khoản gia hạn, ghi chú đặc biệt...">${esc(d.bh5_gc)}</textarea></div>
+  </div>
+
+  <div class="fs">${stitle('Xác nhận kết thúc bảo hành',4)}
+    ${['DA bàn giao tài liệu lỗi & fix đã thực hiện','Leader review toàn bộ log sự cố','Gửi báo cáo tổng kết toàn giai đoạn cho KH','KH ký biên bản kết thúc bảo hành','Cập nhật CRM trạng thái dự án'].map((item,i)=>`
+    <div class="ck-row">
+      <input type="checkbox" id="bh5_ck${i}" ${d['bh5_ck'+i]?'checked':''} style="width:16px;height:16px;flex-shrink:0"/>
+      <label for="bh5_ck${i}" style="font-size:13px;cursor:pointer">${item}</label>
+    </div>`).join('')}
+  </div>`;
+}
+
+
+// ============================================================
+// OUTPUT PAGE
+// ============================================================
+function renderOutput(){
+  document.getElementById('hdr-wrap').innerHTML=`
+    <div class="hdr" style="background:linear-gradient(135deg,#042C53,#0C447C)">
+      <div class="hdr-badge">QD-DATA-02 · Báo cáo quản trị</div>
+      <h1>Output dự án</h1>
+      <p>Số hóa quy trình vận hành · Báo cáo quản trị tổng hợp toàn bộ dữ liệu các luồng</p>
+    </div>`;
+  document.getElementById('step-nav').innerHTML='';
+
+  // Pull all state data
+  const s00=state['0_0']||{}, s01=state['0_1']||{}, s04=state['0_4']||{}, s05=state['0_5']||{};
+  const s10=state['1_0']||{}, s11=state['1_1']||{}, s12=state['1_2']||{}, s13=state['1_3']||{}, s14=state['1_4']||{};
+  const s40=state['3_0']||{}, s41=state['3_1']||{}, s42=state['3_2']||{};
+  const s50=state['4_0']||{}, s51=state['4_1']||{}, s52=state['4_2']||{}, s53=state['4_3']||{}, s54=state['4_4']||{};
+
+  // Compute metrics
+  const projName=s10.tk1_ten||s00.kh_name||'—';
+  const khName=s00.kh_name||'—';
+  const hdSo=s05.hd_so||'—';
+  const tongGia=parseFloat(s04.tk_tong)||0;
+  const soThangHD=parseInt(s04.tk_thang)||0;
+  const doneSteps=[s10,s11,s12,s13,s14].filter(s=>s.done).length;
+  const pctTK=Math.round(doneSteps/5*100);
+
+  // WF metrics
+  const wfState=state['2_0']||{};
+  const wfTasks=(wfState.wf_tasks||[]);
+  const tongGio=wfTasks.reduce((a,t)=>a+(parseFloat(t.gio)||0),0);
+
+  // Tickets BH
+  const tickets=(s52.tickets||[]);
+  const ticketTotal=tickets.length;
+  const ticketDone=tickets.filter(t=>t.trang_thai==='Đã xử lý').length;
+  const ticketCao=tickets.filter(t=>t.muc_do==='Cao'||t.muc_do==='Nghiêm trọng').length;
+
+  // Tools
+  const tools=(s40.tools||[]);
+  const toolActive=tools.filter(t=>t.ten&&t.ten!=='').length;
+  const toolCost=tools.reduce((a,t)=>{
+    const sl=parseFloat(t.sl)||0, dg=parseFloat(t.dongia)||0;
+    return a+sl*dg;
+  },0);
+
+  // BH days left
+  const ktBH=s50.bh_kt||s50.bh_bd||'';
+  let bhDaysLeft='—', bhPct=0, bhStatus='normal';
+  if(ktBH){
+    const kt=new Date(ktBH), bd=new Date(s50.bh_bd||ktBH), now=new Date();
+    bhDaysLeft=Math.max(0,Math.round((kt-now)/86400000));
+    bhPct=Math.min(100,Math.max(0,Math.round((now-bd)/(kt-bd)*100)));
+    if(bhDaysLeft<30) bhStatus='danger';
+    else if(bhDaysLeft<60) bhStatus='warn';
+  }
+  const bhColor=bhStatus==='danger'?'var(--red)':bhStatus==='warn'?'var(--amber)':'var(--green)';
+  const bhBg=bhStatus==='danger'?'var(--red-light)':bhStatus==='warn'?'var(--amber-light)':'var(--green-light)';
+
+  // SE flow status
+  const se7Done=(state['0_6']||{}).done;
+  const seSteps=['SE-1','SE-2','SE-3','SE-4','SE-5','SE-6','SE-7'].map((s,i)=>(state[`0_${i}`]||{}).done);
+  const seCount=seSteps.filter(Boolean).length;
+
+  // BB dinh ky
+  const bienBan=(s51.bien_ban||[]);
+  const bbTotal=bienBan.length;
+  const bbOk=bienBan.filter(b=>{ const sel=b.tinh_trang; return sel==='Ổn định'; }).length;
+  const uptime=parseFloat((state['4_3']||{}).tk_uptime)||null;
+
+  const simpleList=(items)=>`<ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:8px">${
+    items.map(([label,onclick])=>`<li style="font-size:13px;color:var(--g700)${onclick?';cursor:pointer':''}"${onclick?` onclick="${onclick}"`:''}>${label}</li>`).join('')
+  }</ul>`;
+
+  document.getElementById('sc').innerHTML=`
+    <div style="padding:24px;display:flex;flex-direction:column;gap:24px">
+
+      <!-- OUTPUT 1: QUY TRÌNH -->
+      <div>
+        <div class="stitle st0" style="margin-bottom:12px;font-size:12px">OUTPUT 1 · QUY TRÌNH (5 QUY TRÌNH)</div>
+        ${simpleList([
+          ['Luồng 1 — Solution Engineer','switchFlow(0)'],
+          ['Luồng 2 — Triển khai','switchFlow(1)'],
+          ['Luồng 3 — Workload','switchFlow(2)'],
+          ['Luồng 4 — Quản lý công cụ','switchFlow(3)'],
+          ['Luồng 5 — Bảo hành','switchFlow(4)'],
+        ])}
+      </div>
+
+      <!-- OUTPUT 2: BÁO CÁO -->
+      <div>
+        <div class="stitle st0" style="margin-bottom:12px;font-size:12px">OUTPUT 2 · BÁO CÁO (CÁC LÁT CẮT BÁO CÁO)</div>
+        ${simpleList([
+          ['Doanh thu & lợi nhuận'],
+          ['Nhân sự & workload'],
+          ['Công cụ & chi phí'],
+          ['Bảo hành & sự cố'],
+        ])}
+      </div>
+
+      <!-- Print button -->
+      <div style="display:flex;justify-content:flex-end;gap:8px">
+        <button class="btn" onclick="window.print()">🖨 In báo cáo</button>
+        <button class="btn btn-p0" onclick="exportCSV()">⬇ Xuất CSV</button>
+      </div>
+
+    </div>`;
+}
+
+function exportCSV(){
+  const s00=state['0_0']||{}, s04=state['0_4']||{}, s05=state['0_5']||{};
+  const s10=state['1_0']||{};
+  const rows=[
+    ['Hạng mục','Giá trị'],
+    ['Khách hàng',s00.kh_name||''],
+    ['MST',s00.kh_mst||''],
+    ['Ngành',s00.kh_nganh||''],
+    ['Số HĐ',s05.hd_so||''],
+    ['Tổng giá trị HĐ (VNĐ)',s04.tk_tong||''],
+    ['Số tháng HĐ',s04.tk_thang||''],
+    ['PM phụ trách',s10.tk1_pm||''],
+    ['Data Engineer',s10.tk1_de||''],
+    ['Data Analyst',s10.tk1_da||''],
+    ['Ngày BĐ dự án',s10.tk1_bd||''],
+    ['Ngày KT dự án',s10.tk1_kt||''],
+    ['Số tháng BH',(state['4_0']||{}).bh_so_thang||''],
+    ['Ngày BĐ BH',(state['4_0']||{}).bh_bd||''],
+    ['Ngày KT BH',(state['4_0']||{}).bh_kt||''],
+    ['Tổng sự cố BH',((state['4_2']||{}).tickets||[]).length],
+  ];
+  const csv=rows.map(r=>r.map(v=>`"${(v||'').toString().replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='output_du_an_'+((state['0_0']||{}).kh_name||'project').replace(/\s/g,'_')+'.csv';
+  a.click();
+}
+
+// ============================================================
+// BOOT
+// ============================================================
+// Guard: reset if stale state points to invalid flow/step
+if(cf >= FLOWS.length || cf < -2){ cf=0; }
+FLOWS.forEach((fl,fi)=>{ if(cs[fi]===undefined) cs[fi]=0; if(cs[fi]>=fl.steps.length) cs[fi]=0; });
+if(cf===-1){ renderFlowTabs(); renderOverview(); } else if(cf===-2){ renderFlowTabs(); renderOutput(); } else { renderAll(); }
+</script>
+</body>
+</html>
